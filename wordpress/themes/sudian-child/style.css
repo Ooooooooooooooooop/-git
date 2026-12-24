@@ -1,0 +1,12 @@
+/*
+Theme Name: Sudian Child
+Theme URI: https://jssdtc.com/
+Description: 江苏苏电质量检测有限公司 · 极简科技风子主题。基于 Astra 父主题，用代码接管页头、页脚、首页与新闻详情页，其余页面沿用原有内容。
+Author: Sudian
+Template: astra
+Version: 1.13.4
+Requires PHP: 7.4
+Text Domain: sudian
+*/
+
+/* 样式表位于 assets/css/theme.css，由 functions.php 按需加载。 */

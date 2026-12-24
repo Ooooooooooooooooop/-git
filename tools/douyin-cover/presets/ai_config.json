@@ -1,0 +1,7 @@
+{
+  "enabled": false,
+  "api_base": "",
+  "api_key": "",
+  "model": "",
+  "note": "填写后重启程序即可启用 AI 生图按钮"
+}

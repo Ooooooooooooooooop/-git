@@ -1,0 +1,13 @@
+{
+  "测试预设": {
+    "template": "black_gold",
+    "font": "微软雅黑 粗",
+    "title_scale": 1.0,
+    "subtitle_scale": 1.0,
+    "title_color": null,
+    "subtitle_color": null,
+    "fill_mode": "cover",
+    "title_valign": "bottom",
+    "size": "hd"
+  }
+}

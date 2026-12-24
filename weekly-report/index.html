@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>周报管理系统</title>
+  <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg-layer">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <canvas id="particleCanvas"></canvas>
+  </div>
+
+  <div id="app">
+    <el-container class="app-container">
+      <el-aside width="220px" class="app-aside">
+        <div class="logo">
+          <span class="logo-icon">&#128202;</span>
+          <span class="logo-text">周报管理系统</span>
+        </div>
+        <el-menu :default-active="activeMenu" router class="app-menu"
+          background-color="transparent" text-color="#c0c4cc" active-text-color="#ff6b35">
+          <el-menu-item index="/"><span class="menu-icon">&#127968;</span><span>仪表盘</span></el-menu-item>
+          <el-sub-menu index="work">
+            <template #title><span class="menu-icon">&#128203;</span><span>工作管理</span></template>
+            <el-menu-item index="/plan">计划管理</el-menu-item>
+            <el-menu-item index="/requirement">需求管理</el-menu-item>
+            <el-menu-item index="/daily">每日工作</el-menu-item>
+            <el-menu-item index="/gantt">甘特图</el-menu-item>
+          </el-sub-menu>
+          <el-menu-item index="/weekly"><span class="menu-icon">&#128221;</span><span>周报汇总</span></el-menu-item>
+          <el-menu-item index="/template"><span class="menu-icon">&#128196;</span><span>模板中心</span></el-menu-item>
+          <el-sub-menu index="business">
+            <template #title><span class="menu-icon">&#128188;</span><span>业务管理</span></template>
+            <el-menu-item index="/customer">项目跟踪</el-menu-item>
+            <el-menu-item index="/purchase">采购订单</el-menu-item>
+          </el-sub-menu>
+          <el-menu-item index="/chat"><span class="menu-icon">&#128172;</span><span>消息</span></el-menu-item>
+          <el-menu-item index="/settings"><span class="menu-icon">&#9881;</span><span>个人设置</span></el-menu-item>
+        </el-menu>
+      </el-aside>
+
+      <el-container>
+        <el-header class="app-header">
+          <div class="header-left">
+            <span class="company-name">{{ companyName }}</span>
+          </div>
+          <div class="header-right">
+            <el-button type="primary" size="small" @click="$router.push('/weekly')" class="header-btn">
+              &#9889; 生成周报
+            </el-button>
+            <span class="user-info">{{ userName }}</span>
+          </div>
+        </el-header>
+
+        <el-main class="app-main">
+          <router-view v-slot="{ Component }">
+            <transition name="fade" mode="out-in">
+              <component :is="Component" />
+            </transition>
+          </router-view>
+        </el-main>
+      </el-container>
+    </el-container>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.prod.js"></script>
+  <script src="https://unpkg.com/element-plus"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

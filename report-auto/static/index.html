@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>检验检测报告自动生成</title>
+<style>
+  :root{
+    --line:#e3e6eb; --bg:#f5f6f8; --card:#fff; --ink:#1d2129;
+    --muted:#86909c; --brand:#1a5fd0; --ok:#0e8a4f; --warn:#b45309;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.6 -apple-system,"Microsoft YaHei","PingFang SC",sans-serif}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 22px;
+         display:flex;align-items:baseline;gap:12px;position:sticky;top:0;z-index:10}
+  header h1{font-size:17px;margin:0}
+  header span{color:var(--muted);font-size:12px}
+  main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+        padding:16px 18px;margin-bottom:16px}
+  .card h2{font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .card h2 i{width:3px;height:14px;background:var(--brand);border-radius:2px;display:inline-block}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+  .f{display:flex;flex-direction:column;gap:5px;flex:1 1 260px;min-width:200px}
+  .f.wide{flex:1 1 100%}
+  .f label{font-size:12px;color:var(--muted)}
+  input,select,textarea{border:1px solid var(--line);border-radius:7px;padding:7px 9px;
+        font:13px/1.5 inherit;color:var(--ink);background:#fff;width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid #cddffb;border-color:var(--brand)}
+  textarea{resize:vertical;min-height:38px}
+  button{border:0;border-radius:7px;padding:9px 18px;font:14px inherit;cursor:pointer;
+         background:var(--brand);color:#fff}
+  button.ghost{background:#eef1f6;color:var(--ink)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px}
+  #status{font-size:13px;margin-left:4px}
+  .ok{color:var(--ok)} .warn{color:var(--warn)}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{border:1px solid var(--line);padding:5px 6px;vertical-align:middle}
+  th{background:#f2f4f8;font-weight:600;color:#4e5969}
+  td.c{text-align:center;color:#4e5969}
+  td textarea{min-height:34px;padding:4px 6px;font-size:12.5px}
+  td .seq{color:var(--brand);font-weight:600}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  #download a{display:inline-block;margin-top:10px;background:#e8f7ee;color:#0e8a4f;
+        border:1px solid #b7e3c8;padding:9px 16px;border-radius:7px;text-decoration:none;font-weight:600}
+  .tag{font-size:11px;background:#eef1f6;color:#4e5969;border-radius:4px;padding:1px 6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>检验检测报告自动生成</h1>
+  <span>委托书 → 解析 → 确认 → 生成 .docx（项目顺序由配置文件决定，界面不可调）</span>
+</header>
+
+<main>
+  <!-- 1. 上传 -->
+  <section class="card">
+    <h2><i></i>1 上传委托书</h2>
+    <div class="row">
+      <div class="f wide"><label>委托书文件（.docx / .doc / .pdf）</label>
+        <input type="file" id="file" accept=".docx,.doc,.pdf" /></div>
+      <div><button id="btnParse">解析委托书</button></div>
+    </div>
+    <div class="hint" id="parseHint">解析只读取文件里的内容，找不到的字段留空，不会编造。</div>
+    <div id="status"></div>
+  </section>
+
+  <!-- 2. 标准与类别 -->
+  <section class="card">
+    <h2><i></i>2 选择标准与检验类别</h2>
+    <div class="row">
+      <div class="f"><label>检验检测标准</label><select id="std"></select></div>
+      <div class="f"><label>检验类别</label><select id="type"></select></div>
+      <div><button class="ghost" id="btnRows">载入项目清单</button></div>
+    </div>
+    <div class="hint">新增标准：把一个 JSON 放进 <code>config/standards/</code>，重启后这里会自动出现。</div>
+  </section>
+
+  <!-- 3. 字段 -->
+  <section class="card">
+    <h2><i></i>3 报告字段（解析结果，可修改）</h2>
+    <div class="grid3" id="fields1"></div>
+    <div class="grid2" style="margin-top:12px" id="fields2"></div>
+  </section>
+
+  <!-- 4. 检测项目 -->
+  <section class="card">
+    <h2><i></i>4 检测数据行（技术要求 / 结果 / 评价 可改，顺序固定）</h2>
+    <div style="overflow:auto;max-height:60vh">
+      <table id="rowsTable">
+        <thead><tr>
+          <th style="width:56px">序号</th><th style="width:150px">检验项目</th>
+          <th style="width:150px">子项</th><th style="width:56px">单位</th>
+          <th style="width:70px">条款</th><th>技术要求</th>
+          <th style="width:150px">检验结果</th><th style="width:96px">单项评价</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="hint">结果/评价留空或填“/”，打印后手写也行。序号、项目、单位、条款来自配置文件，界面只读。</div>
+  </section>
+
+  <!-- 5. 生成 -->
+  <section class="card">
+    <h2><i></i>5 生成报告</h2>
+    <div class="row">
+      <div><button id="btnGen">生成 .docx 报告</button></div>
+      <div><button class="ghost" id="btnFill">结果全部填“/”</button></div>
+    </div>
+    <div id="download"></div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const STATUS = (msg, cls="") => { $("#status").innerHTML = `<span class="${cls}">${msg}</span>`; };
+
+// 字段定义：key / 标签 / 是否多行 / 分组
+const FIELDS_A = [
+  ["report_no","报告编号"], ["receipt_way","送样方式"], ["receipt_date","收样日期"],
+  ["client","委托单位"], ["client_address","委托单位地址"],
+  ["manufacturer","生产单位"], ["manufacturer_address","生产单位地址"],
+  ["sample_name","样品名称"], ["sample_desc","规格型号"],
+  ["sample_qty","样品数量"], ["sample_no","样品编号"], ["phone","联系电话"],
+  ["test_period","检测日期"], ["issue_date_cn","签发日期"]
+];
+const FIELDS_B = [
+  ["remark","备注",1], ["test_basis","检验检测依据（每行一条）",1],
+  ["judge_basis","判定依据",1], ["conclusion","检验结论",1],
+  ["approver","批准"], ["reviewer","审核"], ["editor","编制"]
+];
+
+let ROWS = [];
+
+function buildFieldInputs(){
+  const g1 = $("#fields1"), g2 = $("#fields2");
+  g1.innerHTML = FIELDS_A.map(([k,label]) =>
+    `<div class="f"><label>${label}</label><input data-k="${k}" /></div>`).join("");
+  g2.innerHTML = FIELDS_B.map(([k,label,multi]) =>
+    `<div class="f${multi?" wide":""}"><label>${label}</label>` +
+    (multi ? `<textarea data-k="${k}" rows="3"></textarea>`
+           : `<input data-k="${k}" />`) + `</div>`).join("");
+}
+
+function setFields(obj){
+  document.querySelectorAll("[data-k]").forEach(el=>{
+    const v = obj[el.dataset.k];
+    el.value = (v === undefined || v === null) ? "" : v;
+  });
+}
+function getFields(){
+  const out = {};
+  document.querySelectorAll("[data-k]").forEach(el=>{ out[el.dataset.k] = el.value.trim(); });
+  return out;
+}
+
+async function loadStandards(selectId){
+  const r = await fetch("/api/standards"); const d = await r.json();
+  const sel = $("#std");
+  sel.innerHTML = d.items.map(it =>
+    `<option value="${it.id}">${it.standard || it.id} ${it.name ? "— " + it.name : ""}</option>`).join("");
+  if(selectId) sel.value = selectId;
+  await loadTypes();
+}
+async function loadTypes(){
+  // 类别来自配置；为避免额外请求，取一次 rows 试探不现实，这里直接用 /api/standards 后的缓存
+  const sel = $("#std").value;
+  const cache = window.__STD_CACHE || {};
+  const types = cache[sel] || [];
+  $("#type").innerHTML = types.map(t=>`<option>${t}</option>`).join("");
+}
+async function loadStdCache(){
+  const r = await fetch("/api/standards"); const d = await r.json();
+  window.__STD_CACHE = {};
+  for(const it of d.items){ window.__STD_CACHE[it.id] = it.types || []; }
+}
+
+async function loadRows(){
+  const std = $("#std").value, type = $("#type").value;
+  if(!std || !type) return;
+  const r = await fetch(`/api/rows?standard_id=${encodeURIComponent(std)}&test_type=${encodeURIComponent(type)}`);
+  const d = await r.json();
+  if(!r.ok){ STATUS(d.detail || "载入失败", "warn"); return; }
+  ROWS = d.rows;
+  renderRows();
+  // 依据：委托书通常只写了主标准，配置里是完整清单，行数不足两行时用配置预填（可继续手改）
+  const basisEl = document.querySelector('[data-k="test_basis"]');
+  const cur = (basisEl.value || "").split("\n").filter(s=>s.trim());
+  if(cur.length < 2 && d.test_basis) basisEl.value = d.test_basis;
+  const judgeEl = document.querySelector('[data-k="judge_basis"]');
+  if(!judgeEl.value && d.judge_basis) judgeEl.value = d.judge_basis;
+  STATUS(`已载入 ${ROWS.length} 行检测项目（${type}）`, "ok");
+}
+
+function renderRows(){
+  const tb = $("#rowsTable tbody");
+  tb.innerHTML = ROWS.map((r,i)=>`
+    <tr>
+      <td class="c"><span class="seq">${esc(r.seq)}</span></td>
+      <td class="c">${esc(r.item)}${r.group? ' <span class="tag">组</span>':''}</td>
+      <td class="c">${esc(r.sub||"")}</td>
+      <td class="c">${esc(r.unit||"")}</td>
+      <td class="c">${esc(r.clause||"")}</td>
+      <td><textarea data-i="${i}" data-f="requirement">${esc(r.requirement||"")}</textarea></td>
+      <td><textarea data-i="${i}" data-f="result">${esc(r.result||"")}</textarea></td>
+      <td><textarea data-i="${i}" data-f="evaluation">${esc(r.evaluation||"")}</textarea></td>
+    </tr>`).join("");
+  tb.querySelectorAll("textarea").forEach(el=>{
+    el.addEventListener("input", e=>{
+      ROWS[+e.target.dataset.i][e.target.dataset.f] = e.target.value;
+    });
+  });
+}
+const esc = s => String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---- 事件 ----
+$("#btnParse").onclick = async ()=>{
+  const f = $("#file").files[0];
+  if(!f){ STATUS("请先选择委托书文件", "warn"); return; }
+  const fd = new FormData(); fd.append("file", f);
+  STATUS("解析中…");
+  const r = await fetch("/api/parse", {method:"POST", body: fd});
+  const d = await r.json();
+  if(!r.ok){ STATUS(d.detail || "解析失败", "warn"); return; }
+  const fl = d.fields;
+  const mapped = {
+    client: fl.applicant, client_address: fl.applicant_address,
+    manufacturer: fl.manufacturer, manufacturer_address: fl.manufacturer_address,
+    sample_name: fl.sample_name, sample_desc: fl.model, sample_qty: fl.quantity,
+    phone: fl.phone, remark: fl.remark, test_basis: fl.test_basis, judge_basis: fl.judge_basis
+  };
+  setFields(mapped);
+  if(d.matched_standard){
+    await loadStdCache(); await loadStandards(d.matched_standard);
+    if(fl.test_type && (window.__STD_CACHE[d.matched_standard]||[]).includes(fl.test_type)){
+      $("#type").value = fl.test_type;
+    }
+    await loadRows();
+    STATUS(`解析完成：${d.source}；已自动匹配标准 ${d.matched_standard} / ${$("#type").value}`, "ok");
+  } else {
+    STATUS(`解析完成：${d.source}。未按依据匹配到标准，请手动选择。${d.warnings.join(" ")}`, "warn");
+  }
+  if(d.missing && d.missing.length)
+    $("#parseHint").innerHTML = `<span class="warn">未解析到：${d.missing.join("、")}（已留空，请手工补）</span>`;
+};
+
+$("#std").onchange = async ()=>{ await loadTypes(); await loadRows(); };
+$("#type").onchange = ()=> loadRows();
+$("#btnRows").onclick = ()=> loadRows();
+$("#btnFill").onclick = ()=>{
+  ROWS.forEach(r=>{ r.result = r.result || "/"; r.evaluation = r.evaluation || "/"; });
+  renderRows();
+};
+
+$("#btnGen").onclick = async ()=>{
+  const std = $("#std").value, type = $("#type").value;
+  if(!std || !type){ STATUS("请先选择标准与检验类别", "warn"); return; }
+  if(!ROWS.length){ STATUS("项目清单为空，请先点“载入项目清单”", "warn"); return; }
+  const payload = {standard_id: std, test_type: type, fields: getFields(), rows: ROWS};
+  STATUS("生成中…");
+  const r = await fetch("/api/generate", {method:"POST",
+      headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload)});
+  const d = await r.json();
+  if(!r.ok){ STATUS(d.detail || "生成失败", "warn"); return; }
+  $("#download").innerHTML =
+    `<a href="${d.download_url}" download>↓ 下载 ${esc(d.filename)}</a>
+     <div class="hint">已生成 ${d.rows} 行检测数据；若提示未替换的占位符：${d.unfilled_placeholders.length? d.unfilled_placeholders.join("、") : "无"}</div>`;
+  STATUS("生成成功", "ok");
+};
+
+// ---- 启动 ----
+(async ()=>{
+  buildFieldInputs();
+  await loadStdCache();
+  await loadStandards();
+  if($("#std").value) await loadRows();   // 先把默认项目清单铺出来，避免界面空空
+})();
+</script>
+</body>
+</html>

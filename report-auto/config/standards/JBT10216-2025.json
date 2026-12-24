@@ -1,0 +1,331 @@
+{
+  "standard": "JB/T 10216-2025",
+  "name": "电控配电用电缆桥架",
+  "aliases": ["JB/T 10216", "JBT10216", "JB/T10216"],
+  "judge_basis": "JB/T 10216-2025《电控配电用电缆桥架》",
+  "test_basis": [
+    "JB/T 10216-2025《电控配电用电缆桥架》",
+    "GB/T 2423.55-2023《环境试验 第2部分：试验方法 试验Eh：锤击试验》",
+    "GB/T 10125-2021《人造气氛腐蚀试验 盐雾试验》",
+    "GB/T 4956-2025《磁性基体上非磁性覆盖层 覆盖层厚度测量 磁性法》",
+    "GB/T 5270-2024《金属基体上的金属覆盖层 电沉积和化学沉积层 附着强度试验方法评述》",
+    "GB/T 4208-2017《外壳防护等级（IP代码）》"
+  ],
+  "conclusion_template": "样品经检验，所检项目符合标准JB/T 10216-2025规定的要求，检验结论为合格。",
+  "remark_default": "",
+  "types": {
+    "型式检验": [
+      {
+        "seq": "1",
+        "item": "外观",
+        "unit": "—",
+        "clause": "5.3.10.1（表6）",
+        "requirement": "镀锌层表面应均匀、无毛刺、过烧、挂灰、伤痕等缺陷，直径小于2mm的漏镀点不得超过3个；且在任一100cm^{2}的面积内不得有2个漏镀点"
+      },
+      {
+        "seq": "2",
+        "item": "制造精度",
+        "unit": "—",
+        "clause": "5.3.8",
+        "group": true,
+        "requirement": "标准JB/T 10216-2025 5.3.8条款及GB/T 1804-2000中V级的规定",
+        "result": "—",
+        "evaluation": "—"
+      },
+      {
+        "seq": "2.1",
+        "item": "直线段长度",
+        "unit": "mm",
+        "clause": "5.3.8.1",
+        "requirement": "2000±2",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "2.2",
+        "item": "体宽",
+        "unit": "mm",
+        "clause": "5.3.8.2",
+        "requirement": "200^{+0}_{-2.5}",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "2.3",
+        "item": "体高",
+        "unit": "mm",
+        "clause": "5.3.8.2",
+        "requirement": "100±1.5",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "2.4",
+        "item": "盖板宽度",
+        "unit": "mm",
+        "clause": "5.3.8.2",
+        "requirement": "200^{+2.5}_{0}",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "2.5",
+        "item": "平面度",
+        "unit": "mm/m^{2}",
+        "clause": "5.3.8.3",
+        "requirement": "≤5.0",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "3",
+        "item": "机械载荷试验",
+        "sub": "安全工作载荷试验（A级）",
+        "unit": "mm",
+        "clause": "5.3.12.2",
+        "requirement": "安全工作载荷加载在直线段接头部分：\n\n桥架材质为钢，桥架宽度为200 mm，安全工作载荷为500 N/m，支吊跨距L为2m的情况下，挠度值应不大于10mm（L/200）\n\n试验完毕卸下试验负载，让桥架复原，桥架不应产生永久性异常变形。",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "3",
+        "item": "机械载荷试验",
+        "sub": "极限加载试验",
+        "unit": "—",
+        "clause": "5.3.12.2",
+        "requirement": "极限加载方式（1.7倍安全工作载荷加载）：\n试验加载至1.7倍安全工作载荷，卸下试验负载，让桥架复原，桥架不应产生永久性异常变形。\n试验载荷：850N/m",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "4",
+        "item": "撞击试验",
+        "unit": "—",
+        "clause": "5.3.13（表14）",
+        "requirement": "桥架应能承受GB/T 2423.55-2023中规定的撞击能量为10J的撞击，撞击后不应出现影响安全使用的变形和裂纹",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "5",
+        "item": "盐雾试验\n（持续时间等级1）",
+        "unit": "—",
+        "clause": "5.3.10.1（表6）",
+        "requirement": "试验方法：GB/T 10125-2021\n样品描述：热浸镀锌\n试验条件：\n试验溶液浓度 （50±5）g/L\n试验箱温度 （35±2）℃\n监控环境（25±2）℃  pH值：6.5～7.2\n80cm^{2}的水平面积的平均沉降率 1.5mL/h±0.5mL/h\n\n样品位置放置：被试表面与垂直方向成20°\n\n连续喷雾24h后检查样品表面，样品不应有超过GB/T 6461-2002中4级的表面腐蚀",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "6",
+        "item": "表面防护层\n厚度试验",
+        "unit": "μm",
+        "clause": "5.3.10.1（表6）",
+        "requirement": "镀层平均厚度≥65μm",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "6",
+        "item": "表面防护层\n厚度试验",
+        "unit": "μm",
+        "clause": "5.3.10.1（表6）",
+        "requirement": "局部最小厚度不得低于允许厚度的80%，且低于允许厚度的测试点不应超过20%",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "7",
+        "item": "表面防护层\n附着力试验",
+        "unit": "－",
+        "clause": "5.3.10.1（表6）",
+        "requirement": "按GB/T 5270-2024中4.8规定的划线划格试验方法，锌层不应有剥离、起皮、凸起等现象",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "8",
+        "item": "保护电路\n连续性试验",
+        "unit": "mΩ/m",
+        "clause": "5.3.11.1",
+        "requirement": "有跨接点处连接电阻应≤50mΩ/m",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "8",
+        "item": "保护电路\n连续性试验",
+        "unit": "mΩ/m",
+        "clause": "5.3.11.1",
+        "requirement": "无跨接点处连接电阻应≤5mΩ/m",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "9",
+        "item": "防护等级试验",
+        "unit": "—",
+        "clause": "5.3.1",
+        "requirement": "有盖无孔电缆托盘（线槽）的整体防护等级应符合GB/T 4208-2017中IP30的规定",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "9",
+        "item": "防护等级试验",
+        "unit": "—",
+        "clause": "5.3.1",
+        "requirement": "用直径为2.5mm的刚性钢棒，施加3.0N的力进行试验，钢棒不得进入壳内",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "10",
+        "item": "铭牌",
+        "unit": "—",
+        "clause": "8.1",
+        "requirement": "电缆桥架的每单元都应有铭牌，铭牌应装贴在明显易见之处，铭牌应清晰牢固。",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "11",
+        "item": "标志",
+        "unit": "—",
+        "clause": "8.1",
+        "requirement": "接地标志应符合如下要求：\n（a）电缆桥架在接地处应设置明显的接地标志；\n（b）标志书写应清晰且不易损坏。",
+        "result": "",
+        "evaluation": ""
+      }
+    ],
+    "委托检验": [
+      {
+        "seq": "1",
+        "item": "外观",
+        "unit": "—",
+        "clause": "5.3.10.1（表6）",
+        "requirement": "镀锌层表面应均匀、无毛刺、过烧、挂灰、伤痕等缺陷，直径小于2mm的漏镀点不得超过3个；且在任一100cm^{2}的面积内不得有2个漏镀点",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "2",
+        "item": "制造精度",
+        "unit": "—",
+        "clause": "5.3.8",
+        "group": true,
+        "requirement": "标准JB/T 10216-2025 5.3.8条款及GB/T 1804-2000中V级的规定",
+        "result": "—",
+        "evaluation": "—"
+      },
+      {
+        "seq": "2.1",
+        "item": "直线段长度",
+        "unit": "mm",
+        "clause": "5.3.8.1",
+        "requirement": "2000±2",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "2.2",
+        "item": "体宽",
+        "unit": "mm",
+        "clause": "5.3.8.2",
+        "requirement": "200^{+0}_{-2.5}",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "2.3",
+        "item": "体高",
+        "unit": "mm",
+        "clause": "5.3.8.2",
+        "requirement": "100±1.5",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "2.4",
+        "item": "盖板宽度",
+        "unit": "mm",
+        "clause": "5.3.8.2",
+        "requirement": "200^{+2.5}_{0}",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "2.5",
+        "item": "平面度",
+        "unit": "mm/m^{2}",
+        "clause": "5.3.8.3",
+        "requirement": "≤5.0",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "3",
+        "item": "机械载荷试验",
+        "sub": "安全工作载荷试验（A级）",
+        "unit": "mm",
+        "clause": "5.3.12.2",
+        "requirement": "安全工作载荷加载在直线段接头部分：\n\n桥架材质为钢，桥架宽度为200 mm，安全工作载荷为500 N/m，支吊跨距L为2m的情况下，挠度值应不大于10mm（L/200）\n\n试验完毕卸下试验负载，让桥架复原，桥架不应产生永久性异常变形。",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "4",
+        "item": "表面防护层\n厚度试验",
+        "unit": "μm",
+        "clause": "5.3.10.1（表6）",
+        "requirement": "镀层平均厚度≥65μm",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "5",
+        "item": "表面防护层\n附着力试验",
+        "unit": "－",
+        "clause": "5.3.10.1（表6）",
+        "requirement": "按GB/T 5270-2024中4.8规定的划线划格试验方法，锌层不应有剥离、起皮、凸起等现象",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "6",
+        "item": "保护电路\n连续性试验",
+        "unit": "mΩ/m",
+        "clause": "5.3.11.1",
+        "requirement": "有跨接点处连接电阻应≤50mΩ/m",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "7",
+        "item": "防护等级试验",
+        "unit": "—",
+        "clause": "5.3.1",
+        "requirement": "有盖无孔电缆托盘（线槽）的整体防护等级应符合GB/T 4208-2017中IP30的规定",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "8",
+        "item": "铭牌",
+        "unit": "—",
+        "clause": "8.1",
+        "requirement": "电缆桥架的每单元都应有铭牌，铭牌应装贴在明显易见之处，铭牌应清晰牢固。",
+        "result": "",
+        "evaluation": ""
+      },
+      {
+        "seq": "9",
+        "item": "标志",
+        "unit": "—",
+        "clause": "8.1",
+        "requirement": "接地标志应符合如下要求：\n（a）电缆桥架在接地处应设置明显的接地标志；\n（b）标志书写应清晰且不易损坏。",
+        "result": "",
+        "evaluation": ""
+      }
+    ]
+  }
+}

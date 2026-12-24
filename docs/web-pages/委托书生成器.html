@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>检验检测业务委托书在线生成</title>
+<style>
+.sdw-wrap{--blue:#1367D6;--blue-d:#0E4FA8;--line:#E7EBF0;--line-2:#D5DCE5;--txt:#1F2733;--sub:#5B6675;--bg:#F5F7FA;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--txt);font-size:14px;line-height:1.6;max-width:1200px;margin:0 auto;padding:24px 16px 48px;box-sizing:border-box;}
+.sdw-wrap *{box-sizing:border-box;}
+.sdw-wrap h1{font-size:22px;margin:0 0 6px;font-weight:700;}
+.sdw-wrap .sdw-lead{color:var(--sub);margin:0 0 18px;font-size:13px;}
+.sdw-steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;}
+.sdw-step{background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px 12px;font-size:13px;color:var(--sub);}
+.sdw-step b{color:var(--blue);margin-right:4px;}
+.sdw-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;}
+.sdw-btn{appearance:none;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:4px;
+  padding:9px 18px;font-size:14px;cursor:pointer;font-family:inherit;line-height:1.2;}
+.sdw-btn:hover{background:var(--blue-d);border-color:var(--blue-d);}
+.sdw-btn.ghost{background:#fff;color:var(--blue);}
+.sdw-btn.ghost:hover{background:#EEF4FE;}
+.sdw-btn.gray{background:#fff;color:var(--sub);border-color:var(--line-2);}
+.sdw-btn.gray:hover{background:var(--bg);}
+.sdw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;}
+.sdw-left{min-width:0;}
+.sdw-right{min-width:0;position:sticky;top:16px;}
+.sdw-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:16px;}
+.sdw-card>h2{font-size:15px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);font-weight:700;}
+.sdw-card>h2 .sdw-req{color:#D64545;margin-left:2px;}
+.sdw-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;}
+.sdw-field{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.sdw-field.full{grid-column:1/-1;}
+.sdw-field label{font-size:12.5px;color:var(--sub);font-weight:600;}
+.sdw-field input[type=text],.sdw-field input[type=tel],.sdw-field input[type=email],.sdw-field input[type=date],.sdw-field select,.sdw-field textarea{
+  width:100%;border:1px solid var(--line-2);border-radius:4px;padding:8px 10px;font-size:13.5px;font-family:inherit;color:var(--txt);background:#fff;}
+.sdw-field textarea{resize:vertical;min-height:64px;}
+.sdw-field input:focus,.sdw-field select:focus,.sdw-field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(19,103,214,.12);}
+.sdw-checks{display:flex;flex-wrap:wrap;gap:8px 18px;}
+.sdw-checks label{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--txt);font-weight:400;cursor:pointer;}
+.sdw-checks input{width:15px;height:15px;accent-color:var(--blue);}
+.sdw-sub{margin-top:8px;}
+.sdw-sub input{margin-top:6px;}
+.sdw-note{font-size:12px;color:var(--sub);margin:6px 0 0;}
+.sdw-collapse{border:1px solid var(--line);border-radius:6px;margin-bottom:10px;overflow:hidden;}
+.sdw-collapse>summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:700;font-size:13.5px;background:#FAFBFD;display:flex;align-items:center;gap:8px;user-select:none;}
+.sdw-collapse>summary::-webkit-details-marker{display:none;}
+.sdw-collapse>summary .sdw-caret{margin-left:auto;color:var(--sub);font-size:12px;transition:transform .15s;}
+.sdw-collapse[open]>summary .sdw-caret{transform:rotate(180deg);}
+.sdw-collapse .sdw-body{padding:14px;}
+/* 项目勾选 */
+.sdw-search{width:100%;border:1px solid var(--line-2);border-radius:4px;padding:9px 12px;font-size:13.5px;margin-bottom:12px;}
+.sdw-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.sdw-tab{border:1px solid var(--line-2);background:#fff;color:var(--sub);border-radius:4px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;}
+.sdw-tab.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+.sdw-std{border:1px solid var(--line);border-radius:5px;margin-bottom:10px;}
+.sdw-std-head{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:#FAFBFD;cursor:pointer;}
+.sdw-std-head .sdw-std-name{font-size:13px;font-weight:700;line-height:1.5;flex:1;min-width:0;}
+.sdw-std-head .sdw-std-name .sdw-code{color:var(--blue);font-weight:600;}
+.sdw-std-head .sdw-count{font-size:12px;color:var(--sub);white-space:nowrap;}
+.sdw-std-head input{margin-top:3px;width:15px;height:15px;accent-color:var(--blue);flex:none;}
+.sdw-std-body{padding:4px 12px 10px 38px;}
+.sdw-item{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);cursor:pointer;}
+.sdw-item:last-child{border-bottom:0;}
+.sdw-item input{margin-top:3px;width:15px;height:15px;accent-color:var(--blue);flex:none;}
+.sdw-item .sdw-ip{font-size:13px;line-height:1.5;}
+.sdw-item .sdw-il{display:block;font-size:12px;color:var(--sub);margin-top:2px;}
+.sdw-empty{color:var(--sub);font-size:13px;padding:14px;text-align:center;}
+.sdw-selected-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;}
+.sdw-selected-bar b{color:var(--blue);}
+.sdw-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;}
+.sdw-chip{display:inline-flex;align-items:center;gap:6px;background:#EEF4FE;border:1px solid #D6E4FB;color:var(--blue-d);border-radius:4px;padding:3px 8px;font-size:12px;}
+.sdw-chip button{border:0;background:none;color:var(--blue);cursor:pointer;font-size:14px;line-height:1;padding:0;}
+.sdw-addrow{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-top:10px;}
+.sdw-addrow input{border:1px solid var(--line-2);border-radius:4px;padding:7px 9px;font-size:13px;font-family:inherit;}
+.sdw-addrow button{white-space:nowrap;}
+/* A4 纸张 */
+.sdw-paper{background:#fff;border:1px solid var(--line);border-radius:4px;padding:16mm 14mm;width:100%;color:#000;font-family:"SimSun","宋体","Songti SC",serif;font-size:10pt;line-height:1.5;overflow-wrap:anywhere;}
+.sdw-paper .sdw-doc-title{text-align:center;font-size:17pt;font-weight:700;font-family:"SimHei","黑体",sans-serif;margin:0 0 4px;letter-spacing:2px;}
+.sdw-paper .sdw-doc-no{text-align:right;font-size:9.5pt;margin-bottom:8px;}
+.sdw-paper table{width:100%;border-collapse:collapse;table-layout:fixed;}
+.sdw-paper td,.sdw-paper th{border:1px solid #000;padding:4px 6px;vertical-align:middle;word-break:break-word;overflow-wrap:anywhere;}
+.sdw-paper .sdw-label{background:#F2F2F2;font-weight:700;text-align:center;}
+.sdw-paper .sdw-vlabel{background:#F7F7F7;font-weight:700;font-size:9.5pt;}
+.sdw-paper .sdw-side{background:#F2F2F2;font-weight:700;text-align:center;writing-mode:vertical-rl;letter-spacing:3px;font-size:9.5pt;}
+.sdw-paper .sdw-sec{background:#F2F2F2;font-weight:700;text-align:left;}
+.sdw-paper .sdw-fill{min-height:20px;}
+.sdw-paper .sdw-check{white-space:normal;line-height:1.7;}
+.sdw-paper .sdw-proj th{background:#F2F2F2;text-align:center;font-weight:700;}
+.sdw-paper .sdw-proj td{height:24px;}
+.sdw-paper .sdw-proj .sdw-pname{font-weight:600;}
+.sdw-paper .sdw-sign{font-size:10pt;}
+.sdw-paper .sdw-terms{margin-top:10px;font-size:8.5pt;line-height:1.5;}
+.sdw-paper .sdw-terms summary{font-weight:700;font-size:10pt;cursor:pointer;}
+.sdw-paper .sdw-terms ol{margin:6px 0 0;padding-left:20px;}
+.sdw-paper .sdw-org{margin-top:10px;font-size:9pt;line-height:1.7;}
+.sdw-paper .sdw-org table{margin-top:4px;}
+.sdw-paper .sdw-org td{border:1px solid #000;padding:4px 6px;}
+.sdw-paper .sdw-blank{color:#999;}
+.sdw-mobile-tabs{display:none;}
+@media (max-width:960px){
+  .sdw-grid{grid-template-columns:1fr;}
+  .sdw-right{position:static;}
+  .sdw-form-grid{grid-template-columns:1fr;}
+  .sdw-addrow{grid-template-columns:1fr 1fr;}
+  .sdw-paper{padding:10mm 8mm;font-size:9pt;}
+  .sdw-mobile-tabs{display:flex;gap:8px;margin-bottom:14px;}
+  .sdw-mobile-tabs button{flex:1;}
+  body.sdw-preview .sdw-left{display:none;}
+  body:not(.sdw-preview) .sdw-right{display:none;}
+}
+@media print{
+  .sdw-wrap{max-width:none;padding:0;}
+  .sdw-toolbar,.sdw-steps,.sdw-mobile-tabs,.sdw-left{display:none !important;}
+  .sdw-grid{display:block;}
+  .sdw-right{position:static;}
+  .sdw-paper{border:0;border-radius:0;padding:0;width:auto;}
+  .sdw-paper .sdw-terms{display:block;}
+  @page{size:A4;margin:14mm;}
+}
+</style>
+</head>
+<body>
+<div class="sdw-wrap">
+  <h1>检验检测业务委托书在线生成</h1>
+  <p class="sdw-lead">填写委托信息、按检测能力勾选项目，右侧实时生成委托书；可打印另存为 PDF，或导出 Word 继续编辑。所有数据仅保存在当前浏览器，不上传服务器。</p>
+
+  <div class="sdw-steps">
+    <span class="sdw-step"><b>1</b>填写委托与样品信息</span>
+    <span class="sdw-step"><b>2</b>勾选检测项目与依据标准</span>
+    <span class="sdw-step"><b>3</b>预览并导出 / 打印</span>
+  </div>
+
+  <div class="sdw-mobile-tabs">
+    <button class="sdw-btn ghost" id="sdwTabEdit" type="button">填写与勾选</button>
+    <button class="sdw-btn" id="sdwTabPreview" type="button">委托书预览</button>
+  </div>
+
+  <div class="sdw-toolbar">
+    <button class="sdw-btn" id="sdwPrint" type="button">打印 / 另存 PDF</button>
+    <button class="sdw-btn ghost" id="sdwWord" type="button">导出 Word（.doc）</button>
+    <button class="sdw-btn gray" id="sdwClear" type="button">清空全部</button>
+  </div>
+
+  <div class="sdw-grid">
+    <!-- 左：填写 + 勾选 -->
+    <div class="sdw-left">
+
+      <details class="sdw-collapse" open>
+        <summary>委托方信息<span class="sdw-caret">▾</span></summary>
+        <div class="sdw-body">
+          <div class="sdw-form-grid">
+            <div class="sdw-field"><label>委托书编号</label><input type="text" data-bind="no" placeholder="如：JSSD-WT-2026-001"></div>
+            <div class="sdw-field"></div>
+            <div class="sdw-field"><label>*委托方名称（中文）</label><input type="text" data-bind="applicant.name"></div>
+            <div class="sdw-field"><label>委托方名称（英文）</label><input type="text" data-bind="applicant.en"></div>
+            <div class="sdw-field"><label>*地址（中文）</label><input type="text" data-bind="applicant.addr"></div>
+            <div class="sdw-field"><label>地址（英文）</label><input type="text" data-bind="applicant.enAddr"></div>
+            <div class="sdw-field"><label>*联系人 / C.P</label><input type="text" data-bind="applicant.contact"></div>
+            <div class="sdw-field"><label>*电话 / T</label><input type="tel" data-bind="applicant.phone"></div>
+            <div class="sdw-field"><label>传真 / F</label><input type="text" data-bind="applicant.fax"></div>
+            <div class="sdw-field"><label>邮箱 / E</label><input type="email" data-bind="applicant.email"></div>
+            <div class="sdw-field full"><label>生产单位信息（非委托方生产时填写）</label><input type="text" data-bind="producer"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sdw-collapse" open>
+        <summary>样品信息<span class="sdw-caret">▾</span></summary>
+        <div class="sdw-body">
+          <div class="sdw-form-grid">
+            <div class="sdw-field"><label>*样品名称</label><input type="text" data-bind="sample.name"></div>
+            <div class="sdw-field"><label>*规格 / 型号</label><input type="text" data-bind="sample.spec"></div>
+            <div class="sdw-field"><label>*样品数量</label><input type="text" data-bind="sample.qty"></div>
+            <div class="sdw-field"><label>等级 / 商标</label><input type="text" data-bind="sample.grade"></div>
+            <div class="sdw-field"><label>样品批号</label><input type="text" data-bind="sample.batch"></div>
+            <div class="sdw-field"><label>生产日期</label><input type="text" data-bind="sample.prodDate" placeholder="YYYY-MM-DD"></div>
+            <div class="sdw-field full">
+              <label>样品保存条件（可多选）</label>
+              <div class="sdw-checks" data-group="sample.save">
+                <label><input type="checkbox" value="常温">常温</label>
+                <label><input type="checkbox" value="避光">避光</label>
+                <label><input type="checkbox" value="干燥">干燥</label>
+                <label><input type="checkbox" value="冷藏">冷藏</label>
+                <label><input type="checkbox" value="冷冻">冷冻</label>
+                <label><input type="checkbox" value="其他">其他：<input type="text" data-bind="sample.saveOther" style="width:120px;border:0;border-bottom:1px solid var(--line-2);padding:2px 4px;"></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sdw-collapse" open>
+        <summary>检测要求与商务约定<span class="sdw-caret">▾</span></summary>
+        <div class="sdw-body">
+          <div class="sdw-form-grid">
+            <div class="sdw-field full">
+              <label>*检验检测依据</label>
+              <div class="sdw-checks" data-radio="basis.mode">
+                <label><input type="radio" name="basisMode" value="指定">由委托方指定</label>
+                <label><input type="radio" name="basisMode" value="推荐">由承检方推荐</label>
+                <label><input type="radio" name="basisMode" value="其他">其他：<input type="text" data-bind="basis.other" style="width:200px;border:0;border-bottom:1px solid var(--line-2);padding:2px 4px;"></label>
+              </div>
+            </div>
+            <div class="sdw-field full">
+              <label>*判定依据</label>
+              <div class="sdw-checks" data-radio="judge.need">
+                <label><input type="radio" name="judgeNeed" value="yes">需要</label>
+                <label><input type="radio" name="judgeNeed" value="no">不需要</label>
+              </div>
+              <input type="text" class="sdw-sub" data-bind="judge.text" placeholder="如需要，请填写判定标准及委托方技术要求（如 JB/T 10216-2025 及委托方技术要求）">
+            </div>
+            <div class="sdw-field full">
+              <label>*检验类别</label>
+              <div class="sdw-checks" data-radio="cat.type">
+                <label><input type="radio" name="catType" value="型式检验">型式检验</label>
+                <label><input type="radio" name="catType" value="委托检验">委托检验</label>
+                <label><input type="radio" name="catType" value="其他">其他：<input type="text" data-bind="cat.other" style="width:180px;border:0;border-bottom:1px solid var(--line-2);padding:2px 4px;"></label>
+              </div>
+            </div>
+            <div class="sdw-field full">
+              <label>*报告周期</label>
+              <div class="sdw-checks" data-radio="cycle.mode">
+                <label><input type="radio" name="cycleMode" value="常规">常规（测试日+3个工作日，特殊情况除外）</label>
+                <label><input type="radio" name="cycleMode" value="加急">加急服务（<input type="text" data-bind="cycle.days" style="width:60px;border:0;border-bottom:1px solid var(--line-2);padding:2px 4px;"> 个工作日，<input type="text" data-bind="cycle.fee" style="width:80px;border:0;border-bottom:1px solid var(--line-2);padding:2px 4px;">% 加急服务费）</label>
+                <label><input type="radio" name="cycleMode" value="其他">其他：<input type="text" data-bind="cycle.other" style="width:200px;border:0;border-bottom:1px solid var(--line-2);padding:2px 4px;"></label>
+              </div>
+            </div>
+            <div class="sdw-field full">
+              <label>*报告语言</label>
+              <div class="sdw-checks" data-radio="lang.mode">
+                <label><input type="radio" name="langMode" value="中文">中文报告</label>
+                <label><input type="radio" name="langMode" value="中英文">中英文报告（如需中英文报告，增加500元翻译费；每增加1份报告，额外收取100元）</label>
+              </div>
+            </div>
+            <div class="sdw-field full">
+              <label>*是否接受分包</label>
+              <div class="sdw-checks" data-radio="sub.mode">
+                <label><input type="radio" name="subMode" value="是">是</label>
+                <label><input type="radio" name="subMode" value="否">否（如未勾选视为接受）</label>
+                <span style="margin-left:14px;">分包单位：<input type="text" data-bind="sub.unit" style="width:200px;border:0;border-bottom:1px solid var(--line-2);padding:2px 4px;"></span>
+              </div>
+            </div>
+            <div class="sdw-field">
+              <label>*报告领取</label>
+              <div class="sdw-checks" data-radio="pickup.mode">
+                <label><input type="radio" name="pickupMode" value="自取">自取</label>
+                <label><input type="radio" name="pickupMode" value="邮寄">邮寄</label>
+                <label><input type="radio" name="pickupMode" value="其他">其他：<input type="text" data-bind="pickup.other" style="width:120px;border:0;border-bottom:1px solid var(--line-2);padding:2px 4px;"></label>
+              </div>
+            </div>
+            <div class="sdw-field">
+              <label>*样品处理</label>
+              <div class="sdw-checks" data-radio="deal.mode">
+                <label><input type="radio" name="dealMode" value="报废">报废</label>
+                <label><input type="radio" name="dealMode" value="自取">自取</label>
+                <label><input type="radio" name="dealMode" value="邮寄到付">邮寄（到付）</label>
+              </div>
+            </div>
+            <div class="sdw-field full">
+              <label>其他约定或说明</label>
+              <textarea data-bind="other" placeholder="如有特殊要求、样品说明等，可在此填写"></textarea>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sdw-collapse">
+        <summary>承检方填写（可选，一般由我司受理人员填写）<span class="sdw-caret">▾</span></summary>
+        <div class="sdw-body">
+          <div class="sdw-form-grid">
+            <div class="sdw-field full">
+              <label>*样品状态</label>
+              <div class="sdw-checks" data-radio="accept.status">
+                <label><input type="radio" name="acceptStatus" value="符合">符合检验检测要求</label>
+                <label><input type="radio" name="acceptStatus" value="其他">其他需要说明的事项：<input type="text" data-bind="accept.statusOther" style="width:240px;border:0;border-bottom:1px solid var(--line-2);padding:2px 4px;"></label>
+              </div>
+            </div>
+            <div class="sdw-field full">
+              <label>*样品接收</label>
+              <div class="sdw-checks" data-radio="accept.send">
+                <label><input type="radio" name="acceptSend" value="送样">委托方送样</label>
+                <label><input type="radio" name="acceptSend" value="寄样">委托方寄样，快递到达时间：<input type="text" data-bind="accept.expressTime" style="width:140px;border:0;border-bottom:1px solid var(--line-2);padding:2px 4px;"></label>
+                <label><input type="radio" name="acceptSend" value="现场取样">现场取样</label>
+                <label><input type="radio" name="acceptSend" value="其他">其他：<input type="text" data-bind="accept.sendOther" style="width:160px;border:0;border-bottom:1px solid var(--line-2);padding:2px 4px;"></label>
+              </div>
+            </div>
+            <div class="sdw-field"><label>*费用总计（元）</label><input type="text" data-bind="accept.fee"></div>
+            <div class="sdw-field">
+              <label>费用状态</label>
+              <div class="sdw-checks" data-radio="accept.feeStatus">
+                <label><input type="radio" name="feeStatus" value="未付">未付</label>
+                <label><input type="radio" name="feeStatus" value="已付">已付</label>
+                <label><input type="radio" name="feeStatus" value="年结">年结</label>
+                <label><input type="radio" name="feeStatus" value="其他">其他</label>
+              </div>
+            </div>
+            <div class="sdw-field full"><label>*商定完成日期</label><input type="text" data-bind="accept.finishDate" placeholder="YYYY 年 MM 月 DD 日前"></div>
+            <div class="sdw-field"><label>业务受理人签名</label><input type="text" data-bind="sign.acceptor"></div>
+            <div class="sdw-field"><label>受理日期</label><input type="text" data-bind="sign.acceptDate" placeholder="YYYY 年 MM 月 DD 日"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sdw-collapse" open>
+        <summary>检测项目与依据标准（按能力范围勾选）<span class="sdw-caret">▾</span></summary>
+        <div class="sdw-body">
+          <input class="sdw-search" id="sdwSearch" type="text" placeholder="搜索检测项目、标准名称或限制范围…">
+          <div class="sdw-tabs" id="sdwTabs"></div>
+          <div class="sdw-selected-bar">已选 <b id="sdwSelCount">0</b> 项
+            <button class="sdw-btn gray" id="sdwClearSel" type="button" style="padding:4px 12px;font-size:12px;">清空勾选</button>
+          </div>
+          <div class="sdw-chips" id="sdwChips"></div>
+          <div id="sdwStdList"></div>
+          <div class="sdw-field full" style="margin-top:14px;">
+            <label>其它检测项目（能力范围外或委托方特殊要求，可手动添加）</label>
+            <div class="sdw-addrow">
+              <input type="text" id="sdwExtraName" placeholder="检测项目">
+              <input type="text" id="sdwExtraStd" placeholder="依据标准 / 方法">
+              <input type="text" id="sdwExtraLimit" placeholder="限制范围 / 备注">
+              <button class="sdw-btn ghost" id="sdwAddExtra" type="button">添加</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sdw-collapse">
+        <summary>委托方签署信息<span class="sdw-caret">▾</span></summary>
+        <div class="sdw-body">
+          <div class="sdw-form-grid">
+            <div class="sdw-field"><label>委托方代表签名</label><input type="text" data-bind="sign.rep"></div>
+            <div class="sdw-field"><label>委托日期</label><input type="text" data-bind="sign.date" placeholder="YYYY 年 MM 月 DD 日"></div>
+          </div>
+        </div>
+      </details>
+
+    </div>
+
+    <!-- 右：A4 预览 -->
+    <div class="sdw-right">
+      <div class="sdw-paper" id="sdwPaper"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SDW_CAPACITY = {"categories": [{"name": "电子电气产品", "standards": [{"name": "低压成套开关设备和控制设备第 1 部分：总则\nGB/T 7251.1-2023", "items": [{"no": "1", "name": "耐腐蚀性-盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "2", "name": "耐腐蚀性-交变湿热试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "3", "name": "绝缘材料性能外壳热稳定性", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}, {"no": "4", "name": "电气间隙", "limit": ""}, {"no": "5", "name": "爬电距离", "limit": ""}, {"no": "6", "name": "机械碰撞的防护(IK 代码)", "limit": "只测：IK07～IK10"}, {"no": "7", "name": "防止触及带电部分以及\n外来固体和水的进入（I P 代码）", "limit": "只测：IP30 和 IP40"}, {"no": "8", "name": "工频耐受电压试验", "limit": "只测：最大试验电压≤5kV"}, {"no": "9", "name": "成套设备外露可导电部分与保护电路之间的有效接地的连续性", "limit": ""}]}, {"name": "低压成套开关设备和控制设备空壳体的一般要求\nGB/T 20641-2025", "items": [{"no": "1", "name": "耐腐蚀性-盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "2", "name": "耐腐蚀性-交变湿热试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "3", "name": "静负载", "limit": ""}, {"no": "4", "name": "防止外部机\n械碰撞防护等级(IK 代码)", "limit": "只测：IK07～IK10"}, {"no": "5", "name": "防止接近危险部件和防止固体异物\n和/或水的进入的防护等级(IP 代码)", "limit": "只测：IP30 和 IP40"}, {"no": "6", "name": "介电强度", "limit": ""}, {"no": "7", "name": "保护电路连续性", "limit": ""}, {"no": "8", "name": "热稳定性", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}]}, {"name": "电工用铜、铝及其合金母线 第1 部分：铜和铜合金母线\nGB/T 5585.1-2018", "items": [{"no": "1", "name": "尺寸及偏差", "limit": ""}, {"no": "2", "name": "20℃直流电阻率", "limit": "只测：截面积≤240mm2"}, {"no": "3", "name": "导电率", "limit": "只测：截面积≤240mm2"}]}, {"name": "电工用铜、铝及其合金母线 第2 部分：铝和铝合金母线\nGB/T 5585.2-2018", "items": [{"no": "1", "name": "尺寸及偏差", "limit": ""}, {"no": "2", "name": "20℃直流电阻率", "limit": "只测：截面积≤240mm2"}, {"no": "3", "name": "导电率", "limit": "只测：截面积≤240mm2"}]}, {"name": "低压成套开关设备和控制设备绝缘支撑部件和绝缘材料\nJB/T 10316-2013", "items": [{"no": "1", "name": "尺寸", "limit": ""}, {"no": "2", "name": "耐热性能试验", "limit": ""}, {"no": "3", "name": "电气间隙", "limit": ""}, {"no": "4", "name": "爬电距离", "limit": ""}, {"no": "5", "name": "工频耐压试验", "limit": "只测：最大试验电压≤5kV"}, {"no": "6", "name": "耐湿热性能试验", "limit": ""}, {"no": "7", "name": "高温性能试验", "limit": ""}, {"no": "8", "name": "低温性能试验", "limit": ""}, {"no": "9", "name": "跌落试验", "limit": ""}]}, {"name": "电气绝缘用薄膜 第 4 部分：聚酯薄膜\nGB/T 13542.4-2024", "items": [{"no": "1", "name": "厚度", "limit": "只用：机械法，不测：4 型、 5 型"}]}, {"name": "电气绝缘用薄膜 第 2 部分：试验方法\nGB/T 13542.2-2021", "items": [{"no": "1", "name": "厚度", "limit": "只用：机械法，不测：4 型、 5 型"}, {"no": "2", "name": "电气强度\n（交流试验）", "limit": "只用：直径为 6mm 电极系统，只测：最大试验电压≤5kV"}]}, {"name": "建筑用网格式金属电缆桥架JG/T 491-2016", "items": [{"no": "1", "name": "制造精度", "limit": ""}, {"no": "2", "name": "防腐性能", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "3", "name": "电气连续性", "limit": ""}, {"no": "4", "name": "安全工作载荷性能", "limit": ""}]}, {"name": "玻璃钢电缆桥架 NB/T 10287-2019", "items": [{"no": "1", "name": "制造精度", "limit": ""}, {"no": "2", "name": "机械载荷试验", "limit": ""}, {"no": "3", "name": "撞击试验", "limit": ""}, {"no": "4", "name": "耐低温坠落性能试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}, {"no": "5", "name": "耐高温性能试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}]}, {"name": "节能耐腐蚀钢制电缆桥架GB/T 23639-2017", "items": [{"no": "1", "name": "制造精度", "limit": ""}, {"no": "2", "name": "涂层厚度", "limit": ""}, {"no": "3", "name": "涂层附着力", "limit": ""}, {"no": "4", "name": "盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "5", "name": "电气性能", "limit": ""}, {"no": "6", "name": "抗冲击性能", "limit": ""}, {"no": "7", "name": "防护等级", "limit": ""}, {"no": "8", "name": "承载能力", "limit": ""}, {"no": "9", "name": "镀锌钢板锌层厚度", "limit": ""}, {"no": "10", "name": "涂层导电性", "limit": ""}, {"no": "11", "name": "涂层绝缘性", "limit": ""}, {"no": "12", "name": "节材率", "limit": ""}]}, {"name": "建筑抗震支吊架通用技术条件GB/T 37267-2018", "items": [{"no": "1", "name": "防腐性能", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "2", "name": "涂层厚度", "limit": ""}, {"no": "3", "name": "尺寸及公差", "limit": ""}]}, {"name": "装配式支吊架通用技术要求GB/T 38053-2019", "items": [{"no": "1", "name": "防腐性能", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "2", "name": "质量", "limit": ""}]}, {"name": "钢制电缆桥架工程技术规程T/CECS 31-2017", "items": [{"no": "1", "name": "电气连续性", "limit": ""}, {"no": "2", "name": "尺寸精度", "limit": ""}, {"no": "3", "name": "锌层厚度", "limit": ""}, {"no": "4", "name": "涂层厚度", "limit": ""}, {"no": "5", "name": "涂层附着力", "limit": ""}, {"no": "6", "name": "涂层冲击强度", "limit": ""}, {"no": "7", "name": "涂层导电性检测", "limit": "只测：耐腐气相缓蚀(VCI)双金属无机防腐层"}, {"no": "8", "name": "锌层附着力", "limit": ""}, {"no": "9", "name": "锌层均匀性", "limit": ""}, {"no": "10", "name": "盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "11", "name": "交变湿热试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}, {"no": "12", "name": "载荷试验", "limit": ""}]}, {"name": "防火电缆桥架\nJB/T 13994-2022", "items": [{"no": "1", "name": "电气连续性", "limit": ""}, {"no": "2", "name": "尺寸精度", "limit": ""}, {"no": "3", "name": "防护等级", "limit": ""}, {"no": "4", "name": "耐腐蚀", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "5", "name": "正常机械载荷", "limit": ""}, {"no": "6", "name": "耐撞击", "limit": ""}]}, {"name": "铝合金电缆桥架技术规程CECS 106：2000", "items": [{"no": "1", "name": "尺寸精度", "limit": ""}, {"no": "2", "name": "涂层附着力", "limit": ""}, {"no": "3", "name": "涂层冲击强度", "limit": ""}, {"no": "4", "name": "盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm"}, {"no": "5", "name": "焊接或铆接质量", "limit": ""}, {"no": "6", "name": "防护层厚度 -氧化（电泳）膜", "limit": ""}, {"no": "7", "name": "防护层厚度 -涂层（漆层）", "limit": ""}, {"no": "8", "name": "荷载试验及挠度测试", "limit": ""}, {"no": "9", "name": "端部连接电阻", "limit": ""}]}, {"name": "电缆管理 电缆托盘系统和电缆梯架系统\nGB/T 21762-2008", "items": [{"no": "1", "name": "电气连续性", "limit": ""}, {"no": "2", "name": "涂层厚度", "limit": ""}, {"no": "3", "name": "中性盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "4", "name": "耐撞击", "limit": ""}, {"no": "5", "name": "电气非传导性", "limit": ""}, {"no": "6", "name": "尺寸", "limit": ""}, {"no": "7", "name": "紧固件性能", "limit": ""}, {"no": "8", "name": "机械强度", "limit": ""}]}, {"name": "电缆管理 电缆托盘系统和电缆梯架系统\nIEC 61537:2006", "items": [{"no": "1", "name": "电气连续性", "limit": "旧标准，仅限被引用时使用"}, {"no": "2", "name": "涂层厚度", "limit": "旧标准，仅限被引用时使用"}, {"no": "3", "name": "中性盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm；旧标准，仅限被引用时使用"}, {"no": "4", "name": "耐撞击", "limit": "旧标准，仅限被引用时使用"}, {"no": "5", "name": "电气非传导性", "limit": "旧标准，仅限被引用时使用"}, {"no": "6", "name": "尺寸", "limit": "旧标准，仅限被引用时使用"}, {"no": "7", "name": "紧固件性能", "limit": "旧标准，仅限被引用时使用"}, {"no": "8", "name": "机械强度", "limit": "旧标准，仅限被引用时使用"}]}, {"name": "电控配电用电缆桥架JB/T 10216-2025", "items": [{"no": "1", "name": "尺寸精度", "limit": ""}, {"no": "2", "name": "机械载荷试验", "limit": ""}, {"no": "3", "name": "撞击试验", "limit": ""}, {"no": "4", "name": "中性盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "5", "name": "表面防护层厚度试验", "limit": ""}, {"no": "6", "name": "表面防护层附着力试验", "limit": ""}, {"no": "7", "name": "保护电路连续性试验", "limit": ""}, {"no": "8", "name": "防护等级", "limit": ""}]}, {"name": "铝合金电缆桥架\nNB/T 10292—2019", "items": [{"no": "1", "name": "尺寸精度", "limit": ""}, {"no": "2", "name": "结构性能", "limit": ""}, {"no": "3", "name": "防护层厚度 -氧化（电泳）膜", "limit": ""}, {"no": "4", "name": "防护层厚度 -涂层（漆层）", "limit": ""}, {"no": "5", "name": "荷载试验及挠度测试", "limit": ""}, {"no": "6", "name": "电气性能", "limit": ""}, {"no": "7", "name": "抗冲击性能", "limit": ""}]}, {"name": "耐火电缆槽盒\nGB 29415-2013", "items": [{"no": "1", "name": "尺寸精度", "limit": ""}, {"no": "2", "name": "承载能力", "limit": ""}]}, {"name": "机房走线架\nNB/T 10294-2019", "items": [{"no": "1", "name": "尺寸精度", "limit": ""}, {"no": "2", "name": "盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "3", "name": "机械载荷试验", "limit": ""}, {"no": "4", "name": "撞击试验", "limit": ""}, {"no": "5", "name": "表面防护层厚度", "limit": ""}, {"no": "6", "name": "表面防护层附着力试验", "limit": ""}, {"no": "7", "name": "保护电路连续性", "limit": ""}]}, {"name": "通信机房用走线架及走线梯YD/T 2947-2015", "items": [{"no": "1", "name": "涂层附着力", "limit": ""}, {"no": "2", "name": "盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "3", "name": "结构尺寸", "limit": ""}, {"no": "4", "name": "接地要求", "limit": ""}, {"no": "5", "name": "机械负载性能", "limit": "不测：支吊架额定均布载荷"}, {"no": "6", "name": "低温试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}, {"no": "7", "name": "高温试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}, {"no": "8", "name": "湿热试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}]}, {"name": "通信机房用光纤槽道YD/T 3428-2018", "items": [{"no": "1", "name": "盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}, {"no": "2", "name": "尺寸", "limit": ""}, {"no": "3", "name": "低温试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}, {"no": "4", "name": "湿热试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}, {"no": "5", "name": "均布载荷试验", "limit": ""}, {"no": "6", "name": "冲击试验", "limit": ""}, {"no": "7", "name": "跌落试验", "limit": ""}, {"no": "8", "name": "高温性能", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}]}, {"name": "高分子合金电缆桥架QB/T 5875-2023", "items": [{"no": "1", "name": "耐撞击", "limit": ""}, {"no": "2", "name": "尺寸及偏差", "limit": ""}, {"no": "3", "name": "电气强度", "limit": ""}, {"no": "4", "name": "电气非传导性", "limit": ""}, {"no": "5", "name": "安全工作载荷", "limit": ""}]}]}, {"name": "参数", "standards": [{"name": "磁性基体上非磁性覆盖层 覆盖层厚度测量 磁性法\nGB/T 4956-2025", "items": [{"no": "1", "name": "覆盖层厚度", "limit": ""}]}, {"name": "磁性基体上非磁性覆盖层 覆盖层厚度测量 磁性法\nGB/T 4956-2003", "items": [{"no": "1", "name": "覆盖层厚度", "limit": "旧标准，仅限被引用时使用"}]}, {"name": "非磁性导电基体金属上非导电覆盖层 覆盖层厚度测量 振幅敏感涡流法\nGB/T 4957-2025", "items": [{"no": "1", "name": "覆盖层厚度", "limit": ""}]}, {"name": "非磁性基体金属上非导电覆盖层 覆盖层厚度测量 涡流法\nGB/T 4957-2003", "items": [{"no": "1", "name": "覆盖层厚度", "limit": "旧标准，仅限被引用时使用"}]}, {"name": "金属覆盖层 钢铁制件热浸镀锌层技术要求及试验方法\nGB/T 13912-2020", "items": [{"no": "1", "name": "覆盖层厚度", "limit": "只测：锌层厚度"}, {"no": "2", "name": "附着力", "limit": ""}]}, {"name": "色漆和清漆 漆膜厚度的测定GB/T 13452.2-2008", "items": [{"no": "1", "name": "漆膜厚度", "limit": "只用：磁性法 (方法 7B 磁通量测试仪和 7D 涡流测试仪)"}]}, {"name": "漆膜耐冲击测定法GB/T 1732-2020", "items": [{"no": "1", "name": "漆膜耐冲击性能", "limit": ""}]}, {"name": "钢产品镀锌层质量试验方法GB/T 1839-2025", "items": [{"no": "1", "name": "镀锌层质量", "limit": "只用：重量法"}]}, {"name": "铝及铝合金阳极氧化 氧化膜厚度的测量方法 第 1 部分：测量原则GB/T 8014.1-2005", "items": [{"no": "1", "name": "氧化膜厚度", "limit": "只用：涡流测厚法"}]}, {"name": "漆膜划圈试验\nGB/T 1720-2020", "items": [{"no": "1", "name": "附着力", "limit": ""}]}, {"name": "色漆和清漆 划格试验GB/T 9286-2021", "items": [{"no": "1", "name": "附着力", "limit": "只用：手动法切割涂层"}]}, {"name": "机械产品表面防护层质量分等分级\nJB/T 8595-2014", "items": [{"no": "1", "name": "附着力", "limit": "只测：涂层附着力"}]}, {"name": "金属基体上的金属覆盖层电沉积和化学沉积层附着强度试验方法评述GB/T 5270-2005", "items": [{"no": "1", "name": "附着力", "limit": "只用：划线和划格试验；旧标准，仅限被引用时使用"}]}, {"name": "金属基体上的金属覆盖层 电沉积和化学沉积层 附着强度试验方法评述GB/T 5270-2024", "items": [{"no": "1", "name": "附着力", "limit": "只用：划线和划格试验"}]}, {"name": "电工电子产品环境试验 第 2 部分:试验方法 试验 A:低温\nGB/T 2423.1-2008", "items": [{"no": "1", "name": "低温试验", "limit": "只测：试验 Ab;-40℃~室温、试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm×600mm"}]}, {"name": "电工电子产品环境试验 第 2 部分:试验方法 试验 B:高温\nGB/T 2423.2-2008", "items": [{"no": "1", "name": "高温试验", "limit": "只测：试验 Bb;室温～150℃、试件尺寸≤内箱尺寸（长×宽×高5）00mm×500mm×600mm"}]}, {"name": "环境试验 第 2 部分：试验方法\n试验 Cab：恒定湿热试验GB/T 2423.3-2016", "items": [{"no": "1", "name": "恒定湿热试验", "limit": "只测：温度范围 20℃~70℃、湿度范围(30%～98%)RH；试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm×600mm"}]}, {"name": "电工电子产品环境试验 第 2 部分:试验方法 试验 Db:交变湿热(12h+12h 循环)GB/T 2423.4-2008", "items": [{"no": "1", "name": "交变湿热试验", "limit": "只测：温度范围 20℃~70℃、湿度范围(30%～98%)RH；试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm×600mm"}]}, {"name": "环境试验 第 2 部分：试验方法\n试验 Ka：盐雾GB/T 2423.17-2024", "items": [{"no": "1", "name": "盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}]}, {"name": "电子电工产品环境试验 第 2部分：试验方法 试验 Ka：盐雾GB/T 2423.17-2008", "items": [{"no": "1", "name": "盐雾试验", "limit": "只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm；旧标准，仅限被引用时使用"}]}, {"name": "人造气氛腐蚀试验 盐雾试验GB/T 10125-2021", "items": [{"no": "1", "name": "盐雾试验", "limit": "只测：中性盐雾试验；试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm×500mm"}]}, {"name": "电工电子产品环境试验 第 2 部分:试验方法 试验 Eh:锤击试验GB/T 2423.55-2006", "items": [{"no": "1", "name": "锤击 (撞击)试验", "limit": "只测：试验 Eha：摆锤、严酷等级 2J 及以上试验装置；旧标准，仅限被引用时使用"}]}, {"name": "环境试验 第 2 部分：试验方法\n试验 Eh：锤击试验GB/T 2423.55-2023", "items": [{"no": "1", "name": "锤击 (撞击)试验", "limit": "只测：试验 Eha：摆锤、严酷等级 2J 及以上试验装置"}]}, {"name": "电器设备外壳对外界机械碰撞的防护等级（IK 代码）\nGB/T 20138-2023", "items": [{"no": "1", "name": "锤击 (撞击)试验", "limit": "只测：IK07～IK10"}]}, {"name": "外壳防护等级(IP 代码) GB/T 4208-2017", "items": [{"no": "1", "name": "外壳防护试验", "limit": "只测：IP30 和 IP40"}]}, {"name": "电工电子产品着火危险试验 第21 部分:非正常热 球压试验方法\nGB/T 5169.21-2017", "items": [{"no": "1", "name": "球压试验", "limit": "只用：方法 A:成品试验方法"}]}, {"name": "电线电缆电性能试验方法 第 2部分:金属材料电阻率试验\nGB/T 3048.2-2007", "items": [{"no": "1", "name": "体积电阻率", "limit": "只用：常规试验方法。\n只测：矩形导体，截面积≤240 mm2"}]}, {"name": "裸电线试验方法 第2部分:尺寸测量\nGB/T 4909.2-2009", "items": [{"no": "1", "name": "尺寸及偏差", "limit": "只测：矩形导体的宽度和厚度"}]}, {"name": "绝缘材料电气强度试验方法 第1 部分:工频下试验\nGB/T 1408.1-2016", "items": [{"no": "1", "name": "工频电气强度试验", "limit": "只测：最大试验电压≤5kV"}]}]}]};
+const SDW_DOC = {"terms": ["第一条  本实验室根据委托方（委托单位或个人）的要求进行检测，如实出具检验检测报告或检测数据。样品由委托方提供的委托检验检测，报告结果仅适用于收到的样品，对于检验检测结果的使用所产生的直接或间接损失，本实验室不承担任何责任。", "第二条  委托方提供的检测样品必须是完整的、无破坏的、安全有效的，可用于检测；并应预先通知本实验室任何与委托服务有关的实际或潜在的风险或危险，包括但不限于辐射、有毒或有害或存在爆炸性元素或物质、含有环境污染物或毒物等。委托方已真实、详尽、毫无隐瞒将委托项目所需必要信息提供给了本实验室，对其真实性负责。若检测样品用于特殊目的的，应在签订委托检验检测协议书时说明。否则，委托方应承担全部经济责任和法律责任。", "第三条  样品的委托方非生产单位且要求检验检测报告中出具生产单位信息时，委托方对其真实性负责。", "第四条  委托方应在委托检验检测协议书中明确委托服务要求，包括但不限于检测项目及其所依据的检验检测方法，必要时还应明确限量指标（产品标准）。", "第五条  委托检验检测协议书的更改应经双方书面确认，方可进行。协议更改后即按更改后的协议执行，涉及再次发生的检测费由责任方承担。", "第六条  因灾害、事故、政府政策或不可抗力原因而造成样品损失或损坏、导致检测服务延迟或不能履行时，本实验室会在合理的时间内及时通知委托方取消或暂停服务而无需承担违约责任。", "第七条  本实验室根据委托方提出的委托服务项目和本实验室的收费标准计算检测费用。本实验室采用检测前收费的方式，委托方付清全部费用后方开始检测工作并计算服务时间，但委托方与本实验室另行约定了其他结算方式的除外。如采用银行汇款方式，委托方应在汇款后将汇款凭证注明委托协议号后传真给本实验室。", "第八条  如委托方需要本实验室外出采样或现场检测，委托方应确保该场所不存在任何可能危及或影响人身、财产安全的危险因素；否则，委托方须承担一切经济责任和法律责任，由此给本实验室或工作人员造成的一切损失（包括但不限于医疗费用、工伤待遇、经济赔偿等）概由委托方承担。双方另有约定的除外。", "第九条  本实验室的检验检测报告为中文文本。委托方要求报告格式为英文或中英文时，委托方应提供委托方名称、地址、样品信息等有关内容的英文译文。中英文文本发生冲突的，以中文文本为准。", "第十条  本实验室提供壹份检验检测报告正本，另有规定的除外。检验检测报告签发后（以本实验室登记记录为准）本实验室免费保存1个月，委托方须在保管期内取回报告，因不按约定取回报告而产生的全部责任概由委托方自行承担。委托方自取或委托他人代取检验检测报告，应凭委托检验检测协议书和发票领取。若委托检验检测协议书遗失，应凭委托方介绍信或委托书及领取人的个人身份证复印件领取检验检测报告。委托方要求增加提供检验检测报告正本时，每份加收100元。", "第十一条  本实验室的检验检测报告和检测数据未加盖“检验检测专用章”无效，涂改无效。对未加盖本实验室“检验检测专用章”的检验检测报告或检测数据复印件，本实验室一律不予认可。", "第十二条  委托方指定检测完毕的样品由本实验室处置，本实验室有权决定对检测完毕的样品自收到样品之日起免费保存3个月或保质期小于1个月的样品自报告批准之日起免费保存3天，保存期限过后，本实验室有权自行处置。委托方指定检测完毕的样品退回，应在取回报告的同时取回剩余样品，逾期不取的，本实验室有权自行处置。需要快递返回样品的，运输费用均由委托方承担。", "第十三条  委托方收到报告15日内没有提出异议的，视为认可该报告。如委托方对检验检测结果有异议并提出复检要求时，本实验室仅限对原样品按原检测方法进行复检。复检费用由责任方承担。对下述情形，本实验室不受理复检：(1)原样品已被取回；(2)原样品无法保存；(3)原样品已用完；(4)原样品剩余太少不足以复检；(5)原样品超过保存期限；(6)原样品或其待测组分不稳定；(7)微生物测试项目等不可重复测试的项目。(8)其他依据法律法规规定或行业规定、行业习惯不应受理的情形。如果委托方换用新的样品和/或提出改变检验检测方法，则视作新的委托要求，委托方应重新办理委托手续并支付相应的检测费用。", "第十四条  委托方不得利用检验检测报告进行非法活动，不得私自复制、更改、涂改检验检测报告和检测数据。对因私自复制、更改、涂改检验检测报告和检测数据行为造成的后果本实验室不承担任何法律责任，并保留追究委托方有关法律责任的权利。", "第十五条  本委托检验检测协议书经本实验室及委托方双方代表签字有效，一式二份，本实验室一份，委托方一份，未尽事宜由双方协商解决。"], "org": {"name": "江苏苏电质量检测有限公司", "addr": "镇江新区港南路300号中小企业园南园18号楼五层501", "zip": "212132", "web": "www.jssdtc.com", "bankName": "江苏苏电质量检测有限公司", "bank": "中国民生银行股份有限公司镇江支行", "account": "637972856", "tel": "0511-80859336", "email": "258662833@qq.com", "complaint": "18052821955"}};
+
+(function(){
+  'use strict';
+  const $ = (s,el)=> (el||document).querySelector(s);
+  const $$ = (s,el)=> Array.from((el||document).querySelectorAll(s));
+  const esc = v => String(v==null?'':v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const nl2br = v => esc(v).replace(/\n/g,'<br>');
+  const today = ()=>{const d=new Date();return d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日';};
+
+  const DEFAULT_STATE = {
+    no:'', applicant:{name:'',en:'',addr:'',enAddr:'',contact:'',phone:'',fax:'',email:''},
+    producer:'',
+    sample:{name:'',spec:'',qty:'',grade:'',batch:'',prodDate:'',save:[],saveOther:''},
+    basis:{mode:'',other:''}, judge:{need:'',text:''}, cat:{type:'',other:''},
+    cycle:{mode:'常规',days:'',fee:'',other:''}, lang:{mode:'中文'},
+    sub:{mode:'否',unit:''}, pickup:{mode:'',other:''}, deal:{mode:''},
+    other:'',
+    accept:{status:'符合',statusOther:'',send:'',expressTime:'',sendOther:'',fee:'',feeStatus:'',finishDate:''},
+    sign:{rep:'',date:'',acceptor:'',acceptDate:''},
+    extra:[]
+  };
+  let state = loadState();
+  let selected = new Set(loadSelected());
+  let activeCat = '全部';
+  let keyword = '';
+  let openStd = new Set();
+
+  const LS_KEY='sdw_order_state_v1', LS_SEL='sdw_order_sel_v1';
+  function loadState(){ try{const raw=localStorage.getItem(LS_KEY); if(raw){const s=JSON.parse(raw); return deepMerge(DEFAULT_STATE,s);} }catch(e){} return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+  function loadSelected(){ try{return JSON.parse(localStorage.getItem(LS_SEL)||'[]');}catch(e){return [];} }
+  function save(){ try{localStorage.setItem(LS_KEY,JSON.stringify(state));localStorage.setItem(LS_SEL,JSON.stringify([...selected]));}catch(e){} }
+  function deepMerge(a,b){ for(const k in b){ if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])){ a[k]=deepMerge(a[k]||{},b[k]); } else a[k]=b[k]; } return a; }
+  function getPath(obj,p){ return p.split('.').reduce((o,k)=> (o==null?o:o[k]),obj); }
+  function setPath(obj,p,v){ const ks=p.split('.'); let o=obj; for(let i=0;i<ks.length-1;i++){ o=o[ks[i]]; } o[ks[ks.length-1]]=v; }
+
+  /* ---------- 勾选面板 ---------- */
+  function stdId(ci,si){ return ci+'-'+si; }
+  function allItems(){
+    const out=[];
+    SDW_CAPACITY.categories.forEach((cat,ci)=>{
+      cat.standards.forEach((std,si)=>{
+        std.items.forEach((it,ii)=>{
+          out.push({id:stdId(ci,si)+'-'+ii, ci, si, ii, cat:cat.name, std:std.name, name:it.name, limit:it.limit});
+        });
+      });
+    });
+    return out;
+  }
+  const ITEMS = allItems();
+
+  function renderTabs(){
+    const cats=['全部',...SDW_CAPACITY.categories.map(c=>c.name)];
+    $('#sdwTabs').innerHTML = cats.map(c=>`<button type="button" class="sdw-tab ${c===activeCat?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  }
+  function stdMatches(std,kw){
+    if(!kw) return true;
+    if(std.name.toLowerCase().includes(kw)) return true;
+    return std.items.some(it=>(it.name+' '+(it.limit||'')).toLowerCase().includes(kw));
+  }
+  function renderStdList(){
+    const kw=keyword.trim().toLowerCase();
+    let html='';
+    SDW_CAPACITY.categories.forEach((cat,ci)=>{
+      if(activeCat!=='全部' && cat.name!==activeCat) return;
+      cat.standards.forEach((std,si)=>{
+        if(!stdMatches(std,kw)) return;
+        const visibleItems = kw ? std.items.filter(it=>(it.name+' '+(it.limit||'')+' '+std.name).toLowerCase().includes(kw)) : std.items;
+        if(!visibleItems.length) return;
+        const ids = std.items.map((_,ii)=>stdId(ci,si)+'-'+ii);
+        const selCount = ids.filter(id=>selected.has(id)).length;
+        const allSel = selCount===ids.length && ids.length>0;
+        const someSel = selCount>0 && !allSel;
+        const open = kw || openStd.has(ci+'-'+si);
+        const stdName = nl2br(std.name);
+        html += `<div class="sdw-std">
+          <div class="sdw-std-head" data-toggle="${ci}-${si}">
+            <input type="checkbox" data-stdall="${ci}-${si}" ${allSel?'checked':''} ${someSel?'data-ind="1"':''} aria-label="全选标准">
+            <span class="sdw-std-name">${stdName}</span>
+            <span class="sdw-count">${selCount}/${ids.length}</span>
+          </div>
+          <div class="sdw-std-body" ${open?'':'hidden'}>
+            ${visibleItems.map(it=>{
+              const ii=std.items.indexOf(it);
+              const id=stdId(ci,si)+'-'+ii;
+              return `<label class="sdw-item">
+                <input type="checkbox" data-item="${id}" ${selected.has(id)?'checked':''}>
+                <span class="sdw-ip">${esc(it.name)}${it.limit?`<span class="sdw-il">${esc(it.limit)}</span>`:''}</span>
+              </label>`;
+            }).join('')}
+          </div>
+        </div>`;
+      });
+    });
+    $('#sdwStdList').innerHTML = html || '<div class="sdw-empty">没有匹配的检测项目</div>';
+    $$('#sdwStdList input[data-stdall]').forEach(cb=>{ if(cb.dataset.ind) cb.indeterminate=true; });
+  }
+  function renderChips(){
+    const chosen = getSelectedRows();
+    $('#sdwSelCount').textContent = chosen.length;
+    $('#sdwChips').innerHTML = chosen.slice(0,40).map(r=>
+      `<span class="sdw-chip">${esc(r.name)}<button type="button" data-remove="${r.id}" aria-label="移除">×</button></span>`).join('')
+      + (chosen.length>40?`<span class="sdw-chip">等 ${chosen.length} 项</span>`:'');
+  }
+  function getSelectedRows(){
+    const rows=[];
+    ITEMS.forEach(it=>{ if(selected.has(it.id)) rows.push(it); });
+    state.extra.forEach((ex,i)=> rows.push({id:'extra-'+i, name:ex.name, std:ex.std, limit:ex.limit, extra:true}));
+    return rows;
+  }
+
+  /* ---------- 预览 ---------- */
+  function check(v){ return v ? '☑' : '□'; }
+  function opt(list, val){ return list.map(o=>`${check(o===val)}${o}`).join('　'); }
+  function blank(v){ return v?esc(v):'<span class="sdw-blank">　</span>'; }
+
+  function renderPaper(){
+    const s=state, a=s.applicant;
+    const rows=getSelectedRows();
+    const projRows = rows.length ? rows : [];
+    const emptyCount = Math.max(0, 4 - projRows.length);
+    let projHtml='';
+    projRows.forEach((r,i)=>{
+      projHtml += `<tr>
+        <td style="text-align:center">${i+1}</td>
+        <td class="sdw-pname">${esc(r.name)}</td>
+        <td>${nl2br(r.std||'')}</td>
+        <td>${esc(r.limit||'')}</td>
+      </tr>`;
+    });
+    for(let k=0;k<emptyCount;k++){
+      projHtml += `<tr><td style="text-align:center">${projRows.length+k+1}</td><td></td><td></td><td></td></tr>`;
+    }
+
+    const saveText = ['常温','避光','干燥','冷藏','冷冻'].map(x=>`${check(s.sample.save.includes(x))}${x}`).join('　')
+      + `　${check(s.sample.save.includes('其他'))}其他：${esc(s.sample.saveOther||'')}`;
+
+    const basisText = `${check(s.basis.mode==='指定')}由委托方指定　${check(s.basis.mode==='推荐')}由承检方推荐　${check(s.basis.mode==='其他')}其他：${esc(s.basis.other||'')}`;
+    const judgeText = `${check(s.judge.need==='yes')}需要（${esc(s.judge.text||'')}）　${check(s.judge.need==='no')}不需要`;
+    const catText = `${check(s.cat.type==='型式检验')}型式检验　${check(s.cat.type==='委托检验')}委托检验　${check(s.cat.type==='其他')}其他：${esc(s.cat.other||'')}`;
+    const cycleText = `${check(s.cycle.mode==='常规')}常规(测试日+3个工作日，特殊情况除外)　${check(s.cycle.mode==='加急')}加急服务(${esc(s.cycle.days||'')}个工作日，${esc(s.cycle.fee||'')}%加急服务费)　${check(s.cycle.mode==='其他')}其他：${esc(s.cycle.other||'')}`;
+    const langText = `${check(s.lang.mode==='中文')}中文报告　${check(s.lang.mode==='中英文')}中英文报告(如需要中英文报告，增加500元翻译费；每增加1份报告，额外收取100元)`;
+    const subText = `${check(s.sub.mode==='是')}是　${check(s.sub.mode==='否')}否（如未勾选视为接受）　分包单位：${esc(s.sub.unit||'')}`;
+    const pickupText = `${check(s.pickup.mode==='自取')}自取　${check(s.pickup.mode==='邮寄')}邮寄　${check(s.pickup.mode==='其他')}其他：${esc(s.pickup.other||'')}`;
+    const dealText = `${check(s.deal.mode==='报废')}报废　${check(s.deal.mode==='自取')}自取　${check(s.deal.mode==='邮寄到付')}邮寄(到付)`;
+    const acceptStatus = `${check(s.accept.status==='符合')}符合检验检测要求　${check(s.accept.status==='其他')}其他需要说明的事项：${esc(s.accept.statusOther||'')}`;
+    const sendText = `${check(s.accept.send==='送样')}委托方送样　${check(s.accept.send==='寄样')}委托方寄样，快递到达时间${esc(s.accept.expressTime||'')}　${check(s.accept.send==='现场取样')}现场取样　${check(s.accept.send==='其他')}其他：${esc(s.accept.sendOther||'')}`;
+    const feeText = `汇款信息见下页；费用总计 ${esc(s.accept.fee||'')} 元　${check(s.accept.feeStatus==='未付')}未付　${check(s.accept.feeStatus==='已付')}已付　${check(s.accept.feeStatus==='年结')}年结　${check(s.accept.feeStatus==='其他')}其他`;
+
+    const terms = (SDW_DOC.terms||[]).map(t=>`<li>${esc(t)}</li>`).join('');
+    const org = SDW_DOC.org||{};
+
+    $('#sdwPaper').innerHTML = `
+      <div class="sdw-doc-title">检验检测业务委托书</div>
+      <div class="sdw-doc-no">编号：${esc(s.no||'')}</div>
+      <table>
+        <colgroup><col style="width:5%"><col style="width:14%"><col style="width:30%"><col style="width:14%"><col style="width:37%"></colgroup>
+        <tbody>
+          <tr>
+            <td class="sdw-side" rowspan="18">委托方填写</td>
+            <td class="sdw-vlabel">*委托方名称<br>APPLICANT</td>
+            <td>${esc(a.name)}${a.en?`<br>${esc(a.en)}`:''}</td>
+            <td class="sdw-vlabel">*地址<br>ADDRESS</td>
+            <td>${esc(a.addr)}${a.enAddr?`<br>${esc(a.enAddr)}`:''}</td>
+          </tr>
+          <tr>
+            <td class="sdw-vlabel">*联系人/C.P</td><td>${esc(a.contact)}</td>
+            <td class="sdw-vlabel">*电话/T</td><td>${esc(a.phone)}</td>
+          </tr>
+          <tr>
+            <td class="sdw-vlabel">传真/F</td><td>${esc(a.fax)}</td>
+            <td class="sdw-vlabel">邮箱/E</td><td>${esc(a.email)}</td>
+          </tr>
+          <tr>
+            <td class="sdw-vlabel">生产单位信息</td><td colspan="3">${esc(s.producer)}</td>
+          </tr>
+          <tr><td class="sdw-sec" colspan="4">样品信息（如需中英文报告，请同时填写英文）</td></tr>
+          <tr>
+            <td class="sdw-vlabel">*样品名称</td><td>${esc(s.sample.name)}</td>
+            <td class="sdw-vlabel">*规格/型号</td><td>${esc(s.sample.spec)}</td>
+          </tr>
+          <tr>
+            <td class="sdw-vlabel">*样品数量</td><td>${esc(s.sample.qty)}</td>
+            <td class="sdw-vlabel">等级/商标</td><td>${esc(s.sample.grade)}</td>
+          </tr>
+          <tr>
+            <td class="sdw-vlabel">样品批号</td><td>${esc(s.sample.batch)}</td>
+            <td class="sdw-vlabel">生产日期</td><td>${esc(s.sample.prodDate)}</td>
+          </tr>
+          <tr><td class="sdw-vlabel">样品保存</td><td colspan="3" class="sdw-check">${saveText}</td></tr>
+          <tr><td class="sdw-vlabel">*检验检测依据</td><td colspan="3" class="sdw-check">${basisText}</td></tr>
+          <tr><td class="sdw-vlabel">*判定依据</td><td colspan="3" class="sdw-check">${judgeText}</td></tr>
+          <tr><td class="sdw-vlabel">*检验类别</td><td colspan="3" class="sdw-check">${catText}</td></tr>
+          <tr>
+            <td class="sdw-vlabel">*检验检测项目</td>
+            <td colspan="3" style="padding:0;">
+              <table class="sdw-proj" style="border:0;">
+                <colgroup><col style="width:8%"><col style="width:30%"><col style="width:34%"><col style="width:28%"></colgroup>
+                <thead><tr><th>序号</th><th>检测项目</th><th>依据标准（方法）</th><th>限制范围 / 备注</th></tr></thead>
+                <tbody>${projHtml}</tbody>
+              </table>
+            </td>
+          </tr>
+          <tr><td class="sdw-vlabel">其它检测项目</td><td colspan="3">${esc(s.extra.map(e=>e.name).filter(Boolean).join('；'))}</td></tr>
+          <tr><td class="sdw-vlabel">*报告周期</td><td colspan="3" class="sdw-check">${cycleText}</td></tr>
+          <tr><td class="sdw-vlabel">*报告语言</td><td colspan="3" class="sdw-check">${langText}</td></tr>
+          <tr><td class="sdw-vlabel">*是否接受分包</td><td colspan="3" class="sdw-check">${subText}</td></tr>
+          <tr>
+            <td class="sdw-vlabel">*报告领取</td><td class="sdw-check">${pickupText}</td>
+            <td class="sdw-vlabel">*样品处理</td><td class="sdw-check">${dealText}</td>
+          </tr>
+
+            <td class="sdw-side" rowspan="4">承检方填写</td>
+            <td class="sdw-vlabel">*样品状态</td><td colspan="2" class="sdw-check">${acceptStatus}</td>
+          </tr>
+          <tr><td class="sdw-vlabel">*样品接收</td><td colspan="2" class="sdw-check">${sendText}</td></tr>
+          <tr><td class="sdw-vlabel">*费用</td><td colspan="2" class="sdw-check">${feeText}</td></tr>
+          <tr><td class="sdw-vlabel">*完成日期</td><td colspan="2">商定完成检验检测日期 ${esc(s.accept.finishDate||'')} 前</td></tr>
+
+          <tr><td class="sdw-vlabel">其他约定或说明</td><td colspan="3" style="min-height:48px;">${esc(s.other)}</td></tr>
+          <tr>
+            <td colspan="4" style="padding:8px 6px;">
+              我方保证对所提供的一切资料、实物的真实性和合法性负责，同意承检方按协议内容及《江苏苏电质量有限公司检验检测服务通用条款》（详见背面）提供检验检测服务，并承诺在检验检测前支付所需的费用和提供必要的合作。<br><br>
+              <span class="sdw-sign">*委托方代表（签名）：${esc(s.sign.rep||'')}　　*委托日期：${esc(s.sign.date||'')}</span>
+              <span style="float:right;" class="sdw-sign">*业务受理人（签名）：${esc(s.sign.acceptor||'')}　　受理日期：${esc(s.sign.acceptDate||'')}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <details class="sdw-terms">
+        <summary>检验检测服务通用条款（点击展开 / 打印时自动展开）</summary>
+        <ol>${terms}</ol>
+      </details>
+
+      <div class="sdw-org">
+        <div><b>承检方：</b>${esc(org.name||'江苏苏电质量检测有限公司')}</div>
+        <div>地址：${esc(org.addr||'')}　邮编：${esc(org.zip||'')}　网址：${esc(org.web||'')}</div>
+        <div>开户单位：${esc(org.bankName||'')}　开户银行：${esc(org.bank||'')}　开户账号：${esc(org.account||'')}</div>
+        <div>业务接待 / 进度查询 / 报告查询：${esc(org.tel||'')}　电子邮箱：${esc(org.email||'')}　业务投诉：${esc(org.complaint||'')}</div>
+      </div>`;
+  }
+
+  /* ---------- 事件 ---------- */
+  document.addEventListener('input', e=>{
+    const t=e.target;
+    if(t.dataset.bind){ setPath(state, t.dataset.bind, t.value); save(); renderPaper(); }
+  });
+  document.addEventListener('change', e=>{
+    const t=e.target;
+    if(t.dataset.radio){ setPath(state, t.dataset.radio, t.value); save(); renderPaper(); }
+    if(t.dataset.group){
+      const g=t.dataset.group;
+      const arr=getPath(state,g)||[];
+      if(t.checked){ if(!arr.includes(t.value)) arr.push(t.value); }
+      else { const i=arr.indexOf(t.value); if(i>=0) arr.splice(i,1); }
+      setPath(state,g,arr); save(); renderPaper();
+    }
+  });
+  $('#sdwTabs').addEventListener('click', e=>{
+    const b=e.target.closest('.sdw-tab'); if(!b) return;
+    activeCat=b.dataset.cat; renderTabs(); renderStdList();
+  });
+  $('#sdwSearch').addEventListener('input', e=>{ keyword=e.target.value; renderStdList(); });
+  $('#sdwStdList').addEventListener('click', e=>{
+    const head=e.target.closest('.sdw-std-head');
+    if(head && !e.target.matches('input')){
+      const k=head.dataset.toggle;
+      if(openStd.has(k)) openStd.delete(k); else openStd.add(k);
+      renderStdList();
+    }
+  });
+  $('#sdwStdList').addEventListener('change', e=>{
+    const cb=e.target;
+    if(cb.dataset.item){
+      const id=cb.dataset.item;
+      if(cb.checked) selected.add(id); else selected.delete(id);
+      save(); renderStdList(); renderChips(); renderPaper();
+    } else if(cb.dataset.stdall){
+      const [ci,si]=cb.dataset.stdall.split('-').map(Number);
+      const ids=SDW_CAPACITY.categories[ci].standards[si].items.map((_,ii)=>stdId(ci,si)+'-'+ii);
+      if(cb.checked) ids.forEach(id=>selected.add(id)); else ids.forEach(id=>selected.delete(id));
+      save(); renderStdList(); renderChips(); renderPaper();
+    }
+  });
+  $('#sdwChips').addEventListener('click', e=>{
+    const b=e.target.closest('button[data-remove]'); if(!b) return;
+    const id=b.dataset.remove;
+    if(id.startsWith('extra-')){ state.extra.splice(Number(id.split('-')[1]),1); }
+    else selected.delete(id);
+    save(); renderChips(); renderStdList(); renderPaper();
+  });
+  $('#sdwClearSel').addEventListener('click', ()=>{ selected.clear(); state.extra=[]; save(); renderAll(); });
+  $('#sdwAddExtra').addEventListener('click', ()=>{
+    const name=$('#sdwExtraName').value.trim(), std=$('#sdwExtraStd').value.trim(), limit=$('#sdwExtraLimit').value.trim();
+    if(!name){ alert('请至少填写检测项目名称'); return; }
+    state.extra.push({name,std,limit});
+    $('#sdwExtraName').value=''; $('#sdwExtraStd').value=''; $('#sdwExtraLimit').value='';
+    save(); renderChips(); renderPaper();
+  });
+  $('#sdwClear').addEventListener('click', ()=>{
+    if(!confirm('确定清空全部填写内容与勾选？此操作不可恢复。')) return;
+    state=JSON.parse(JSON.stringify(DEFAULT_STATE)); selected.clear();
+    save(); syncForm(); renderAll();
+  });
+
+  function syncForm(){
+    $$('[data-bind]').forEach(inp=>{ const v=getPath(state,inp.dataset.bind); if(v!=null) inp.value=v; });
+    $$('[data-radio]').forEach(r=>{ const v=getPath(state,r.dataset.radio); $$(`input[name="${r.name}"]`).forEach(x=>x.checked=(x.value===v)); });
+    $$('[data-group]').forEach(g=>{ const arr=getPath(state,g.dataset.group)||[]; $$(`input[type=checkbox]`,g).forEach(x=>{ if(x.value!=='其他') x.checked=arr.includes(x.value); }); });
+  }
+  function renderAll(){ renderTabs(); renderStdList(); renderChips(); renderPaper(); }
+
+  /* ---------- 导出 ---------- */
+  $('#sdwPrint').addEventListener('click', ()=>window.print());
+  window.addEventListener('beforeprint',()=>{ $$('.sdw-terms').forEach(d=>{d.dataset.wasOpen=d.open?'1':'0';d.open=true;}); });
+  window.addEventListener('afterprint',()=>{ $$('.sdw-terms').forEach(d=>{ if(d.dataset.wasOpen==='0') d.open=false; delete d.dataset.wasOpen; }); });
+  $('#sdwWord').addEventListener('click', ()=>{
+    const paper=$('#sdwPaper').cloneNode(true);
+    const css=`
+      @page{size:A4;margin:14mm;}
+      body{font-family:"SimSun","宋体",serif;font-size:10.5pt;color:#000;}
+      table{border-collapse:collapse;width:100%;table-layout:fixed;}
+      td,th{border:1px solid #000;padding:4px 6px;vertical-align:middle;word-break:break-word;}
+      .sdw-label,.sdw-vlabel,.sdw-side,.sdw-sec,.sdw-proj th{background:#F2F2F2;font-weight:bold;}
+      .sdw-side{text-align:center;writing-mode:vertical-rl;letter-spacing:3px;}
+      .sdw-doc-title{text-align:center;font-size:18pt;font-family:"SimHei","黑体";letter-spacing:2px;margin:0 0 4px;}
+      .sdw-doc-no{text-align:right;margin-bottom:8px;}
+      .sdw-proj td{height:24px;}
+      .sdw-terms{font-size:8.5pt;} .sdw-terms ol{padding-left:20px;}
+      .sdw-org{font-size:9pt;line-height:1.7;margin-top:10px;}
+      details{display:block;} summary{display:none;}
+    `;
+    const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>检验检测业务委托书</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>${css}</style></head><body>${paper.outerHTML}</body></html>`;
+    const blob=new Blob(['\ufeff',html],{type:'application/msword'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    const name=(state.applicant.name||'委托方')+'_检验检测业务委托书_'+(state.sign.date||today()).replace(/[^\d]/g,'')+'.doc';
+    a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+  });
+
+  /* 手机 tab */
+  $('#sdwTabEdit').addEventListener('click',()=>document.body.classList.remove('sdw-preview'));
+  $('#sdwTabPreview').addEventListener('click',()=>{document.body.classList.add('sdw-preview'); window.scrollTo({top:0,behavior:'smooth'});});
+
+  renderAll(); syncForm();
+})();
+</script>
+</body>
+</html>

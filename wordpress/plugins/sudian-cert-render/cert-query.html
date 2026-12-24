@@ -1,0 +1,1549 @@
+<!-- ============================================================
+     职业培训合格证书查询 · WordPress 粘贴版
+     用法：WordPress 后台 → 页面 → 添加「自定义 HTML」区块 → 整段粘贴
+     数据维护：搜索 CERTS，按示例格式增删证书条目
+     ============================================================ -->
+<style>
+
+/* =========================================================
+   职业培训合格证书查询 —— 与整站风格对齐
+   方角 / 1px 细线 / 品牌蓝 #1367D6 / 无阴影
+   ========================================================= */
+
+.vqc,
+.vqc * { box-sizing: border-box; }
+
+.vqc {
+  --vqc-ink: #0E1A2B;
+  --vqc-ink2: #23303F;
+  --vqc-muted: #6B7787;
+  --vqc-line: #E7EBF0;
+  --vqc-line2: #D8DFE7;
+  --vqc-brand: #1367D6;
+  --vqc-gold: #B8944D;
+  max-width: 760px;
+  margin: 0 auto;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  color: var(--vqc-ink);
+  text-align: left;
+}
+
+.vqc [hidden] { display: none !important; }
+
+/* ---------------- 查询卡片 ---------------- */
+.vqc-panel {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 44px 48px 40px;
+  background: #fff;
+  border: 1px solid var(--vqc-line);
+  border-radius: 0;
+  box-shadow: none;
+  transition: border-color .3s ease;
+}
+.vqc-panel:hover { border-color: var(--vqc-line2); }
+
+.vqc-icon {
+  font-size: 30px;
+  line-height: 1;
+  margin-bottom: 16px;
+  filter: grayscale(1);
+  opacity: .5;
+}
+
+.vqc-panel h2 {
+  font-size: 26px !important;
+  font-weight: 700;
+  color: var(--vqc-ink);
+  line-height: 1.35;
+  letter-spacing: .01em;
+  margin: 0 0 10px !important;
+  text-align: left;
+}
+
+.vqc-sub {
+  font-size: 14px;
+  color: var(--vqc-muted);
+  line-height: 1.8;
+  margin: 0 0 32px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--vqc-line);
+}
+
+.vqc-field { margin-bottom: 22px; }
+
+.vqc-field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vqc-ink2);
+  letter-spacing: .02em;
+  margin-bottom: 8px;
+}
+
+.vqc-field label .req { color: var(--vqc-brand); margin-left: 3px; }
+
+.vqc-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  font-size: 17px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .04em;
+  color: var(--vqc-ink);
+  background: #fff;
+  border: 1px solid var(--vqc-line2);
+  border-radius: 0;
+  outline: none;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+.vqc-input::placeholder {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: 0;
+  color: #A9B4C0;
+}
+.vqc-input:focus {
+  border-color: var(--vqc-brand);
+  box-shadow: 0 0 0 3px rgba(19, 103, 214, .10);
+}
+
+.vqc-hint {
+  font-size: 12px;
+  color: #8A96A4;
+  line-height: 1.7;
+  margin-top: 8px;
+}
+
+.vqc-btn {
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin-top: 4px;
+  padding: 0 28px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: #fff;
+  background: var(--vqc-brand);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .25s ease;
+  box-shadow: none;
+}
+.vqc-btn:hover { background: #0d55b5; }
+.vqc-btn:active { background: #0a4a9e; }
+.vqc-btn[disabled] { opacity: .6; cursor: default; }
+
+/* ---------------- 提示条 ---------------- */
+.vqc-alert {
+  display: none;
+  margin: 0 0 20px;
+  padding: 13px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  border: 1px solid;
+  border-left-width: 3px;
+  border-radius: 0;
+  text-align: left;
+}
+.vqc-alert.is-on { display: block; }
+.vqc-alert.is-error { color: #B42318; background: #FEF3F2; border-color: #FECDCA; border-left-color: #D92D20; }
+.vqc-alert.is-warn  { color: #93370D; background: #FFFCF5; border-color: #FEDF89; border-left-color: #F79009; }
+
+/* ---------------- 证书区外壳 ---------------- */
+.vqc-certview { margin: 0 auto; }
+
+.vqc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-width: 1122px;
+  margin: 0 auto 18px;
+}
+
+.vqc-toolbar .spacer { flex: 1 1 auto; }
+
+.vqc-tbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 18px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--vqc-ink2);
+  background: #fff;
+  border: 1px solid var(--vqc-line2);
+  border-radius: 0;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all .25s ease;
+  white-space: nowrap;
+}
+.vqc-tbtn:hover { border-color: var(--vqc-brand); color: var(--vqc-brand); }
+.vqc-tbtn.is-primary { background: var(--vqc-brand); border-color: var(--vqc-brand); color: #fff; }
+.vqc-tbtn.is-primary:hover { background: #0d55b5; color: #fff; }
+
+.vqc-stage {
+  position: relative;
+  width: 100%;
+  max-width: 1122px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.vqc-zoomhint {
+  display: none;
+  margin: 0 auto 8px;
+  max-width: 1122px;
+  font-size: 12px;
+  color: #8A9099;
+  text-align: center;
+  letter-spacing: .04em;
+}
+@media (max-width: 780px) {
+  .vqc-zoomhint { display: block; }
+}
+
+/* ---------------- 证书下方信息核对 ---------------- */
+.vqc-facts {
+  max-width: 1122px;
+  margin: 26px auto 0;
+  border: 1px solid var(--vqc-line);
+  background: #fff;
+}
+.vqc-facts-h {
+  padding: 14px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vqc-ink2);
+  letter-spacing: .06em;
+  border-bottom: 1px solid var(--vqc-line);
+  background: #FAFBFC;
+}
+.vqc-facts dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+.vqc-facts dl > div {
+  display: flex;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--vqc-line);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.vqc-facts dl > div:nth-child(odd) { border-right: 1px solid var(--vqc-line); }
+.vqc-facts dl > div:nth-last-child(-n+2) { border-bottom: 0; }
+.vqc-facts dt {
+  flex: 0 0 96px;
+  color: var(--vqc-muted);
+  font-size: 13px;
+}
+.vqc-facts dd {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--vqc-ink);
+  font-weight: 500;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.vqc-note {
+  max-width: 1122px;
+  margin: 16px auto 0;
+  font-size: 12.5px;
+  color: #8A96A4;
+  line-height: 1.8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 780px) {
+  .vqc-panel { padding: 30px 20px 26px; }
+  .vqc-panel h2 { font-size: 21px !important; }
+  .vqc-sub { margin-bottom: 24px; }
+  .vqc-input, .vqc-btn { font-size: 16px; }
+  .vqc-facts dl { grid-template-columns: 1fr; }
+  .vqc-facts dl > div:nth-child(odd) { border-right: 0; }
+  .vqc-facts dl > div:nth-last-child(2) { border-bottom: 1px solid var(--vqc-line); }
+  .vqc-toolbar { gap: 8px; }
+  .vqc-tbtn { flex: 1 1 auto; justify-content: center; height: 44px; padding: 0 12px; }
+  .vqc-toolbar .spacer { display: none; }
+}
+
+</style>
+
+<style id="vqcCertStyle">
+
+/* =========================================================
+   职业培训合格证书 · 证书版式（按纸质模板复刻）
+   1122 × 792（A4 横版 96dpi）
+   米色纸底 / 金色双框 / 四角橄榄枝 / 顶部星徽
+   ========================================================= */
+.vqc-cert {
+  position: relative;
+  width: 1122px;
+  height: 792px;
+  overflow: hidden;
+  background: linear-gradient(158deg, #FEFBF3 0%, #FCF6E8 46%, #FDF9F0 100%);
+  font-family: "Songti SC", "STSong", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif;
+  color: #3B3222;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.vqc-cert * { box-sizing: border-box; }
+
+/* ---------- 双层金框 ---------- */
+.vqc-cert .c-frame {
+  position: absolute;
+  inset: 18px;
+  border: 2px solid #C0A063;
+  pointer-events: none;
+}
+.vqc-cert .c-frame::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #DDC99F;
+}
+
+/* ---------- 四角橄榄枝 ---------- */
+.vqc-cert .c-corner {
+  position: absolute;
+  width: 104px;
+  height: 104px;
+  color: #C7A96C;
+  pointer-events: none;
+  opacity: .95;
+}
+.vqc-cert .c-corner.tl { left: 30px; top: 30px; }
+.vqc-cert .c-corner.tr { right: 30px; top: 30px; transform: scaleX(-1); }
+.vqc-cert .c-corner.bl { left: 30px; bottom: 30px; transform: scaleY(-1); }
+.vqc-cert .c-corner.br { right: 30px; bottom: 30px; transform: scale(-1, -1); }
+
+/* ---------- 内容 ---------- */
+.vqc-cert .c-inner {
+  position: absolute;
+  inset: 18px;
+  padding: 30px 58px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 顶部：星徽 + 标题 */
+.vqc-cert .c-head { text-align: center; }
+
+.vqc-cert .c-badge {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 10px;
+  color: #BE9A4E;
+}
+.vqc-cert .c-badge svg { display: block; width: 100%; height: 100%; }
+
+.vqc-cert .c-head h1 {
+  margin: 0;
+  font-size: 48px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-indent: .2em;
+  color: #A87F32;
+}
+
+.vqc-cert .c-head .en {
+  margin: 8px 0 0;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: .3em;
+  text-indent: .3em;
+  color: #B08A3E;
+}
+
+.vqc-cert .c-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 620px;
+  margin: 16px auto 0;
+}
+.vqc-cert .c-divider span {
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(to right, rgba(192, 160, 99, .12), rgba(192, 160, 99, .95));
+}
+.vqc-cert .c-divider span:last-child {
+  background: linear-gradient(to left, rgba(192, 160, 99, .12), rgba(192, 160, 99, .95));
+}
+.vqc-cert .c-divider i {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin: 0 12px;
+  background: #C0A063;
+  transform: rotate(45deg);
+}
+
+/* 正文填空 */
+.vqc-cert .c-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 64px 6px 0;
+}
+.vqc-cert .c-line {
+  margin: 0 0 18px;
+  font-size: 19.5px;
+  line-height: 2.2;
+  letter-spacing: .01em;
+  color: #3B3222;
+  word-break: break-word;
+}
+.vqc-cert .c-line:last-child { margin-bottom: 0; }
+
+.vqc-cert .fill {
+  display: inline-block;
+  min-width: 84px;
+  padding: 0 8px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #2A2316;
+  text-align: center;
+  border-bottom: 1px solid #B7A47A;
+  vertical-align: baseline;
+}
+.vqc-cert .fill.dt { min-width: 48px; padding: 0 4px; }
+.vqc-cert .fill.wide { min-width: 152px; }
+.vqc-cert .fill.mid { min-width: 116px; }
+
+/* 落款 */
+.vqc-cert .c-sign {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 96px;
+  font-size: 17px;
+  line-height: 2.3;
+  color: #3B3222;
+}
+.vqc-cert .c-sign .row { white-space: nowrap; }
+.vqc-cert .c-sign .box {
+  display: inline-block;
+  min-width: 92px;
+  padding: 0 14px;
+  margin-left: 10px;
+  text-align: center;
+  border: 1px solid #C0A063;
+  line-height: 1.9;
+}
+.vqc-cert .c-sign .k { letter-spacing: .1em; }
+
+/* 页脚 */
+.vqc-cert .c-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 16px;
+  padding: 0 96px 4px;
+  font-size: 14px;
+  letter-spacing: .06em;
+  color: #7A6A46;
+}
+.vqc-cert .c-foot b {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #5C4A25;
+}
+
+/* 左上角二维码 */
+.vqc-cert .c-qr {
+  position: absolute;
+  left: 140px;
+  top: 86px;
+  width: 116px;
+  text-align: center;
+}
+.vqc-cert .c-qr canvas,
+.vqc-cert .c-qr img {
+  display: block;
+  width: 104px;
+  height: 104px;
+  margin: 0 auto;
+  padding: 3px;
+  background: #fff;
+  border: 1px solid #E0D3B6;
+  image-rendering: pixelated;
+}
+.vqc-cert .c-qr span {
+  display: block;
+  margin-top: 5px;
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: .08em;
+  color: #9A8557;
+}
+
+/* ---------- 打印 ---------- */
+
+
+</style>
+
+<div class="vqc-page" style="padding:10px 0 24px;background:#F5F7FA;">
+<div class="vqc">
+
+  <!-- ============ 视图一：查询 ============ -->
+  <section class="vqc-view" id="vqcFormView">
+    <div class="vqc-panel">
+      <div class="vqc-icon">🎓</div>
+      <h2>职业培训合格证书查询</h2>
+      <p class="vqc-sub">请同时填写证书编号与持证人身份证号码后六位，两项都匹配才能显示证书，用于核验证书真伪与培训信息。</p>
+
+      <div class="vqc-alert" id="vqcAlert" role="alert"></div>
+
+      <form id="vqcForm" novalidate>
+        <div class="vqc-field">
+          <label for="vqcCode">证书编号 <span class="req">*</span></label>
+          <input
+            class="vqc-input"
+            id="vqcCode"
+            name="code"
+            type="text"
+            placeholder="例如 SDVT-2026-0001"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="32"
+          >
+          <div class="vqc-hint">编号不区分大小写，可直接照证书左上角填写，含字母、数字与连字符。</div>
+        </div>
+
+        <div class="vqc-field">
+          <label for="vqcId6">身份证后六位 <span class="req">*</span></label>
+          <input
+            class="vqc-input"
+            id="vqcId6"
+            name="id6"
+            type="text"
+            inputmode="text"
+            placeholder="整段输入 6 位，例如 011234"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="6"
+          >
+          <div class="vqc-hint">整段连续输入 6 位数字，无需分段；末位为 X 时请输入大写 X。</div>
+        </div>
+
+        <button class="vqc-btn" type="submit" id="vqcSubmit">查 询 证 书</button>
+      </form>
+
+      <div class="vqc-hint" style="margin-top:22px;padding-top:18px;border-top:1px solid #E7EBF0;text-align:center;">
+        信息仅用于证书核验 · 培训考核专用 · 全国通用
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 视图二：证书 ============ -->
+  <section class="vqc-view vqc-certview" id="vqcCertView" hidden>
+    <div class="vqc-toolbar">
+      <button class="vqc-tbtn is-primary" type="button" id="vqcPrint">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        打印 / 存为 PDF
+      </button>
+      <button class="vqc-tbtn" type="button" id="vqcCopy">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        复制核验链接
+      </button>
+      <span class="spacer"></span>
+      <button class="vqc-tbtn" type="button" id="vqcBack">← 返回查询</button>
+    </div>
+
+    <p class="vqc-zoomhint" id="vqcZoomHint">轻点证书可放大查看</p>
+
+    <div class="vqc-stage" id="vqcStage">
+      <div class="vqc-cert" id="vqcCert">
+<div class="c-frame"></div>
+
+<svg class="c-corner tl" viewBox="0 0 104 104" fill="none" aria-hidden="true">
+  <path d="M101 99C88 70 62 38 8 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M101 99C80 91 44 78 14 54" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="72" cy="52" rx="9" ry="3.2" transform="rotate(-42 72 52)" fill="currentColor" opacity=".5"/>
+  <ellipse cx="50" cy="34" rx="8" ry="2.9" transform="rotate(-52 50 34)" fill="currentColor" opacity=".45"/>
+  <ellipse cx="66" cy="74" rx="8.6" ry="3" transform="rotate(-24 66 74)" fill="currentColor" opacity=".5"/>
+  <ellipse cx="40" cy="57" rx="7.6" ry="2.7" transform="rotate(-20 40 57)" fill="currentColor" opacity=".4"/>
+  <circle cx="88" cy="84" r="2.4" fill="currentColor" opacity=".7"/>
+  <circle cx="74" cy="70" r="1.9" fill="currentColor" opacity=".6"/>
+  <circle cx="93" cy="66" r="1.6" fill="currentColor" opacity=".5"/>
+</svg>
+<svg class="c-corner tr" viewBox="0 0 104 104" fill="none" aria-hidden="true">
+  <path d="M101 99C88 70 62 38 8 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M101 99C80 91 44 78 14 54" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="72" cy="52" rx="9" ry="3.2" transform="rotate(-42 72 52)" fill="currentColor" opacity=".5"/>
+  <ellipse cx="50" cy="34" rx="8" ry="2.9" transform="rotate(-52 50 34)" fill="currentColor" opacity=".45"/>
+  <ellipse cx="66" cy="74" rx="8.6" ry="3" transform="rotate(-24 66 74)" fill="currentColor" opacity=".5"/>
+  <ellipse cx="40" cy="57" rx="7.6" ry="2.7" transform="rotate(-20 40 57)" fill="currentColor" opacity=".4"/>
+  <circle cx="88" cy="84" r="2.4" fill="currentColor" opacity=".7"/>
+  <circle cx="74" cy="70" r="1.9" fill="currentColor" opacity=".6"/>
+  <circle cx="93" cy="66" r="1.6" fill="currentColor" opacity=".5"/>
+</svg>
+<svg class="c-corner bl" viewBox="0 0 104 104" fill="none" aria-hidden="true">
+  <path d="M101 99C88 70 62 38 8 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M101 99C80 91 44 78 14 54" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="72" cy="52" rx="9" ry="3.2" transform="rotate(-42 72 52)" fill="currentColor" opacity=".5"/>
+  <ellipse cx="50" cy="34" rx="8" ry="2.9" transform="rotate(-52 50 34)" fill="currentColor" opacity=".45"/>
+  <ellipse cx="66" cy="74" rx="8.6" ry="3" transform="rotate(-24 66 74)" fill="currentColor" opacity=".5"/>
+  <ellipse cx="40" cy="57" rx="7.6" ry="2.7" transform="rotate(-20 40 57)" fill="currentColor" opacity=".4"/>
+  <circle cx="88" cy="84" r="2.4" fill="currentColor" opacity=".7"/>
+  <circle cx="74" cy="70" r="1.9" fill="currentColor" opacity=".6"/>
+  <circle cx="93" cy="66" r="1.6" fill="currentColor" opacity=".5"/>
+</svg>
+<svg class="c-corner br" viewBox="0 0 104 104" fill="none" aria-hidden="true">
+  <path d="M101 99C88 70 62 38 8 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M101 99C80 91 44 78 14 54" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="72" cy="52" rx="9" ry="3.2" transform="rotate(-42 72 52)" fill="currentColor" opacity=".5"/>
+  <ellipse cx="50" cy="34" rx="8" ry="2.9" transform="rotate(-52 50 34)" fill="currentColor" opacity=".45"/>
+  <ellipse cx="66" cy="74" rx="8.6" ry="3" transform="rotate(-24 66 74)" fill="currentColor" opacity=".5"/>
+  <ellipse cx="40" cy="57" rx="7.6" ry="2.7" transform="rotate(-20 40 57)" fill="currentColor" opacity=".4"/>
+  <circle cx="88" cy="84" r="2.4" fill="currentColor" opacity=".7"/>
+  <circle cx="74" cy="70" r="1.9" fill="currentColor" opacity=".6"/>
+  <circle cx="93" cy="66" r="1.6" fill="currentColor" opacity=".5"/>
+</svg>
+
+<div class="c-qr">
+  <canvas id="vqcQr" width="864" height="864" aria-label="证书查询二维码"></canvas>
+  <span>扫码验真</span>
+</div>
+
+<div class="c-inner">
+
+  <div class="c-head">
+    <div class="c-badge">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="50" cy="50" r="33.5" stroke="currentColor" stroke-width="0.9" opacity=".65"/>
+        <path d="M21 69c-3.6-8-4-17-1.2-25" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>
+        <path d="M79 69c3.6-8 4-17 1.2-25" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>
+        <path d="M16 61c-2.2-2.4-3.4-5.4-3.6-8.6M19.6 55c-2.4-1.8-4-4.4-4.8-7.2" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".55"/>
+        <path d="M84 61c2.2-2.4 3.4-5.4 3.6-8.6M80.4 55c2.4-1.8 4-4.4 4.8-7.2" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".55"/>
+        <path d="M50 33 L54.47 45.85 L68.07 46.13 L57.23 54.35 L61.17 67.37 L50 59.6 L38.83 67.37 L42.77 54.35 L31.93 46.13 L45.53 45.85 Z" fill="currentColor"/>
+      </svg>
+    </div>
+    <h1>职业培训合格证书</h1>
+    <p class="en">CERTIFICATE OF VOCATIONAL TRAINING</p>
+    <div class="c-divider"><span></span><i></i><span></span></div>
+  </div>
+
+  <div class="c-body">
+    <p class="c-line">姓　　名：<b class="fill mid" id="ctName">—</b>　　身份证号：<b class="fill wide" id="ctId">—</b></p>
+    <p class="c-line">系 <b class="fill" id="ctCat">—</b>（培训人员类别），自 <b class="fill dt" id="ctY1">—</b> 年 <b class="fill dt" id="ctM1">—</b> 月 <b class="fill dt" id="ctD1">—</b> 日至 <b class="fill dt" id="ctY2">—</b> 年 <b class="fill dt" id="ctM2">—</b> 月 <b class="fill dt" id="ctD2">—</b> 日</p>
+    <p class="c-line">在本培训机构参加 <b class="fill mid" id="ctMajor">—</b> 专业（工种）培训，成绩合格，特发此证。</p>
+  </div>
+
+  <div class="c-sign">
+    <div class="row"><span class="k">培训机构（盖章）：</span></div>
+    <div>
+      <div class="row"><span class="k">发证日期：</span><b class="fill dt" id="ctIY">—</b> 年 <b class="fill dt" id="ctIM">—</b> 月 <b class="fill dt" id="ctID">—</b> 日</div>
+      <div class="row"><span class="k">期　　限：</span><span class="box" id="ctValid">三年</span></div>
+    </div>
+  </div>
+
+  <div class="c-foot">
+    <span>证书编号：<b id="ctNo2">—</b></span>
+    <span>培训考核专用 · 全国通用</span>
+  </div>
+
+</div>
+      </div>
+    </div>
+
+    <div class="vqc-facts" id="vqcFacts">
+      <div class="vqc-facts-h">证书信息核对</div>
+      <dl>
+        <div><dt>证书编号</dt><dd id="fcNo">—</dd></div>
+        <div><dt>姓　　名</dt><dd id="fcName">—</dd></div>
+        <div><dt>身份证号</dt><dd id="fcId">—</dd></div>
+        <div><dt>人员类别</dt><dd id="fcCat">—</dd></div>
+        <div><dt>培训机构</dt><dd id="fcOrg">—</dd></div>
+        <div><dt>专业工种</dt><dd id="fcMajor">—</dd></div>
+        <div><dt>培训起止</dt><dd id="fcPeriod">—</dd></div>
+        <div><dt>考核成绩</dt><dd id="fcResult">—</dd></div>
+        <div><dt>发证日期</dt><dd id="fcIssue">—</dd></div>
+        <div><dt>有效期限</dt><dd id="fcValid">—</dd></div>
+      </dl>
+    </div>
+
+    <div class="vqc-note">
+      <span>核验时间：<span id="vqcTime">—</span></span>
+      <span>如信息与纸质证书不一致，请以发证机构留存档案为准。</span>
+    </div>
+  </section>
+
+</div>
+
+<!-- =========================================================
+     证书数据
+     —— 新增证书：在 CERTS 里按同样格式加一条即可
+     —— 键名 = 证书编号（大写），查询时不区分大小写
+     —— 身份证号建议只存脱敏值（页面公开可见）
+     ========================================================= -->
+<script>
+var VQC_CONFIG = {
+  // 二维码指向的查询页地址；留空 = 自动取当前页面地址（推荐）
+  queryUrl: '',
+
+  // 编号格式：6–32 位，字母/数字/连字符/下划线
+  codePattern: /^[A-Z0-9][A-Z0-9\-_]{5,31}$/,
+
+  // 编号示例（用于提示文案）
+  codeSample: 'SDVT-2026-0001',
+
+  // 核验接口地址；留空 = 自动用本站 /wp-json/sudian/v1/cert（推荐）
+  apiUrl: '',
+
+  // 是否强制只用本地 CERTS 数据（默认 false，走后端接口）
+  useLocal: false
+};
+
+/*
+ * 证书数据不再写在页面里，改由 WordPress 后台「证书管理」维护，
+ * 前端按编号向接口查单条：GET /wp-json/sudian/v1/cert?no=编号
+ * 需要临时离线演示时，可在下面放回本地数据并把 VQC_CONFIG.useLocal 设为 true。
+ */
+var CERTS = {};
+</script>
+
+<!-- =========================================================
+     二维码生成器（零依赖，离线可用）
+     仅支持 Byte 模式 + 纠错 M + 版本 1–6（≤107 字节）
+     ========================================================= -->
+<script>
+(function (root) {
+  'use strict';
+
+  var EXP = new Uint8Array(512);
+  var LOG = new Uint8Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) { x ^= 0x11d; }
+    }
+    for (var j = 255; j < 512; j++) { EXP[j] = EXP[j - 255]; }
+  })();
+
+  function gmul(a, b) {
+    if (a === 0 || b === 0) { return 0; }
+    return EXP[LOG[a] + LOG[b]];
+  }
+
+  function genPoly(deg) {
+    var g = [1];
+    for (var i = 0; i < deg; i++) {
+      var n = [];
+      for (var z = 0; z <= g.length; z++) { n.push(0); }
+      for (var j = 0; j < g.length; j++) {
+        n[j] ^= g[j];
+        n[j + 1] ^= gmul(g[j], EXP[i]);
+      }
+      g = n;
+    }
+    return g;
+  }
+
+  function rsEC(data, ecLen) {
+    var g = genPoly(ecLen);
+    var res = [];
+    for (var i = 0; i < ecLen; i++) { res.push(0); }
+    for (var d = 0; d < data.length; d++) {
+      var factor = data[d] ^ res[0];
+      for (var s = 0; s < ecLen - 1; s++) { res[s] = res[s + 1]; }
+      res[ecLen - 1] = 0;
+      if (factor !== 0) {
+        for (var k = 0; k < ecLen; k++) { res[k] ^= gmul(g[k + 1], factor); }
+      }
+    }
+    return res;
+  }
+
+  var VERSIONS = [null,
+    { ec: 10, blocks: [[1, 16]] },
+    { ec: 16, blocks: [[1, 28]] },
+    { ec: 26, blocks: [[1, 44]] },
+    { ec: 18, blocks: [[2, 32]] },
+    { ec: 24, blocks: [[2, 43]] },
+    { ec: 16, blocks: [[4, 27]] },
+    { ec: 18, blocks: [[4, 31]] },
+    { ec: 22, blocks: [[2, 38], [2, 39]] },
+    { ec: 22, blocks: [[3, 36], [2, 37]] }
+  ];
+  var MAX_VERSION = 9;
+
+  function dataCapacity(v) {
+    var t = 0, b = VERSIONS[v].blocks;
+    for (var i = 0; i < b.length; i++) { t += b[i][0] * b[i][1]; }
+    return t;
+  }
+
+  function utf8Bytes(str) {
+    if (typeof TextEncoder !== 'undefined') {
+      return Array.prototype.slice.call(new TextEncoder().encode(str));
+    }
+    var out = [], s = unescape(encodeURIComponent(str));
+    for (var i = 0; i < s.length; i++) { out.push(s.charCodeAt(i)); }
+    return out;
+  }
+
+  function buildCodewords(bytes, version) {
+    var cap = dataCapacity(version);
+    var bits = [];
+    function push(val, len) {
+      for (var i = len - 1; i >= 0; i--) { bits.push((val >> i) & 1); }
+    }
+    push(4, 4);
+    push(bytes.length, 8);
+    for (var i = 0; i < bytes.length; i++) { push(bytes[i], 8); }
+    var term = Math.min(4, cap * 8 - bits.length);
+    for (var t = 0; t < term; t++) { bits.push(0); }
+    while (bits.length % 8 !== 0) { bits.push(0); }
+    var cw = [];
+    for (var b = 0; b < bits.length; b += 8) {
+      var v = 0;
+      for (var k = 0; k < 8; k++) { v = (v << 1) | bits[b + k]; }
+      cw.push(v);
+    }
+    var pad = [0xEC, 0x11], pi = 0;
+    while (cw.length < cap) {
+      cw.push(pad[pi]);
+      pi = 1 - pi;
+    }
+    return cw;
+  }
+
+  function interleave(codewords, version) {
+    var v = VERSIONS[version];
+    var dataBlocks = [], ecBlocks = [], idx = 0;
+    for (var bi = 0; bi < v.blocks.length; bi++) {
+      var count = v.blocks[bi][0], len = v.blocks[bi][1];
+      for (var i = 0; i < count; i++) {
+        var chunk = codewords.slice(idx, idx + len);
+        idx += len;
+        dataBlocks.push(chunk);
+        ecBlocks.push(rsEC(chunk, v.ec));
+      }
+    }
+    var maxLen = 0;
+    for (var d = 0; d < dataBlocks.length; d++) {
+      if (dataBlocks[d].length > maxLen) { maxLen = dataBlocks[d].length; }
+    }
+    var out = [];
+    for (var c = 0; c < maxLen; c++) {
+      for (var d2 = 0; d2 < dataBlocks.length; d2++) {
+        if (c < dataBlocks[d2].length) { out.push(dataBlocks[d2][c]); }
+      }
+    }
+    for (var e = 0; e < v.ec; e++) {
+      for (var d3 = 0; d3 < ecBlocks.length; d3++) { out.push(ecBlocks[d3][e]); }
+    }
+    return out;
+  }
+
+  function maskFn(m, r, c) {
+    switch (m) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2 + (r * c) % 3) === 0;
+      case 6: return (((r * c) % 2 + (r * c) % 3) % 2) === 0;
+      case 7: return (((r + c) % 2 + (r * c) % 3) % 2) === 0;
+      default: return false;
+    }
+  }
+
+  function bitLen(n) {
+    var l = 0;
+    while (n) { l++; n >>= 1; }
+    return l;
+  }
+
+  /* 对齐图案坐标（V1 无；V2+ 通用公式） */
+  function alignPositions(version, size) {
+    if (version === 1) { return []; }
+    var numAlign = Math.floor(version / 7) + 2;
+    var step = (version === 32) ? 26 : Math.ceil((4 * version + 4) / (numAlign * 2 - 2)) * 2;
+    var pos = [6];
+    for (var i = numAlign - 1, p = size - 7; i >= 1; i--, p -= step) {
+      pos[i] = p;
+    }
+    return pos;
+  }
+
+  function buildMatrix(version, codewords, mask) {
+    var size = 17 + 4 * version;
+    var mod = [], isData = [];
+    for (var r = 0; r < size; r++) {
+      var rowA = [], rowB = [];
+      for (var c = 0; c < size; c++) { rowA.push(null); rowB.push(false); }
+      mod.push(rowA);
+      isData.push(rowB);
+    }
+
+    function finder(r0, c0) {
+      for (var r = -1; r <= 7; r++) {
+        for (var c = -1; c <= 7; c++) {
+          var rr = r0 + r, cc = c0 + c;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) { continue; }
+          var dark =
+            (r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
+            (c >= 0 && c <= 6 && (r === 0 || r === 6)) ||
+            (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+          mod[rr][cc] = dark ? 1 : 0;
+        }
+      }
+    }
+    finder(0, 0);
+    finder(0, size - 7);
+    finder(size - 7, 0);
+
+    for (var t = 8; t < size - 8; t++) {
+      var tv = (t % 2 === 0) ? 1 : 0;
+      mod[6][t] = tv;
+      mod[t][6] = tv;
+    }
+
+    if (version > 1) {
+      var pos = alignPositions(version, size);
+      for (var a = 0; a < pos.length; a++) {
+        for (var b = 0; b < pos.length; b++) {
+          var ar = pos[a], ac = pos[b];
+          if ((ar === 6 && ac === 6) || (ar === 6 && ac === size - 7) || (ar === size - 7 && ac === 6)) { continue; }
+          for (var dr = -2; dr <= 2; dr++) {
+            for (var dc = -2; dc <= 2; dc++) {
+              var ring = Math.max(Math.abs(dr), Math.abs(dc));
+              mod[ar + dr][ac + dc] = (ring !== 1) ? 1 : 0;
+            }
+          }
+        }
+      }
+    }
+
+    /* V7+ 版本信息区先占位，避免被数据填进去 */
+    if (version >= 7) {
+      for (var vi = 0; vi < 18; vi++) {
+        mod[Math.floor(vi / 3)][size - 11 + (vi % 3)] = 0;
+        mod[size - 11 + (vi % 3)][Math.floor(vi / 3)] = 0;
+      }
+    }
+
+    for (var f = 0; f <= 8; f++) {
+      if (mod[8][f] === null) { mod[8][f] = 0; }
+      if (mod[f][8] === null) { mod[f][8] = 0; }
+    }
+    for (var f2 = 0; f2 < 8; f2++) {
+      if (mod[8][size - 1 - f2] === null) { mod[8][size - 1 - f2] = 0; }
+      if (mod[size - 1 - f2][8] === null) { mod[size - 1 - f2][8] = 0; }
+    }
+    mod[size - 8][8] = 1;
+
+    var dataBits = [];
+    for (var i = 0; i < codewords.length; i++) {
+      for (var b2 = 7; b2 >= 0; b2--) { dataBits.push((codewords[i] >> b2) & 1); }
+    }
+
+    var bitIdx = 0, dir = -1, row = size - 1;
+    for (var col = size - 1; col > 0; col -= 2) {
+      if (col === 6) { col--; }
+      for (;;) {
+        for (var k = 0; k < 2; k++) {
+          var cc2 = col - k;
+          if (mod[row][cc2] === null) {
+            var bit = bitIdx < dataBits.length ? dataBits[bitIdx] : 0;
+            bitIdx++;
+            mod[row][cc2] = bit;
+            isData[row][cc2] = true;
+          }
+        }
+        row += dir;
+        if (row < 0 || row >= size) {
+          row -= dir;
+          dir = -dir;
+          break;
+        }
+      }
+    }
+
+    if (mask >= 0 && mask <= 7) {
+      for (var r2 = 0; r2 < size; r2++) {
+        for (var c2 = 0; c2 < size; c2++) {
+          if (isData[r2][c2] && maskFn(mask, r2, c2)) { mod[r2][c2] ^= 1; }
+        }
+      }
+    }
+
+    var fmt = (0 << 3) | (mask < 0 ? 0 : mask);
+    var d = fmt << 10;
+    while (bitLen(d) - 11 >= 0) { d ^= 0x537 << (bitLen(d) - 11); }
+    var bits15 = ((fmt << 10) | d) ^ 0x5412;
+
+    for (var i2 = 0; i2 < 15; i2++) {
+      var bitv = (bits15 >> i2) & 1;
+      if (i2 < 6) { mod[i2][8] = bitv; }
+      else if (i2 < 8) { mod[i2 + 1][8] = bitv; }
+      else { mod[size - 15 + i2][8] = bitv; }
+
+      if (i2 < 8) { mod[8][size - 1 - i2] = bitv; }
+      else if (i2 < 9) { mod[8][15 - i2] = bitv; }
+      else { mod[8][15 - i2 - 1] = bitv; }
+    }
+    mod[size - 8][8] = 1;
+
+    /* V7+ 写入版本信息：6 位版本号 + 12 位 BCH（多项式 0x1F25） */
+    if (version >= 7) {
+      var vd = version << 12;
+      while (bitLen(vd) - 13 >= 0) { vd ^= 0x1F25 << (bitLen(vd) - 13); }
+      var vbits = (version << 12) | vd;
+      for (var vi2 = 0; vi2 < 18; vi2++) {
+        var bv = (vbits >> vi2) & 1;
+        mod[Math.floor(vi2 / 3)][size - 11 + (vi2 % 3)] = bv;
+        mod[size - 11 + (vi2 % 3)][Math.floor(vi2 / 3)] = bv;
+      }
+    }
+
+    return mod;
+  }
+
+  function matrix(text, forcedVersion, forcedMask) {
+    var bytes = utf8Bytes(text);
+    var version = forcedVersion || 0;
+    if (!version) {
+      for (var v = 1; v <= MAX_VERSION; v++) {
+        if (bytes.length + 2 <= dataCapacity(v)) { version = v; break; }
+      }
+    }
+    if (!version || version < 1 || version > MAX_VERSION) {
+      throw new Error('二维码内容过长（最多约 180 字节）');
+    }
+    if (bytes.length + 2 > dataCapacity(version)) {
+      throw new Error('二维码内容超出该版本容量');
+    }
+    var cw = interleave(buildCodewords(bytes, version), version);
+    var mask = (forcedMask === undefined || forcedMask === null) ? 2 : forcedMask;
+    return { version: version, size: 17 + 4 * version, mask: mask, modules: buildMatrix(version, cw, mask) };
+  }
+
+  function draw(canvas, text, opts) {
+    opts = opts || {};
+    var quiet = opts.quiet === undefined ? 4 : opts.quiet;
+    var dark = opts.dark || '#0E1A2B';
+    var light = opts.light || '#FFFFFF';
+    var res = matrix(text, opts.version, opts.mask);
+    var total = res.size + quiet * 2;
+
+    /* cssUnit：每模块占多少 CSS 像素，用整数保证缩放后每格等宽，扫码更稳 */
+    var cssUnit = opts.cssUnit || 0;
+    var unit = cssUnit
+      ? Math.max(1, cssUnit) * 2
+      : Math.max(2, Math.floor((opts.size || 432) / total));
+
+    canvas.width = total * unit;
+    canvas.height = total * unit;
+    if (cssUnit) {
+      canvas.style.width = (total * cssUnit) + 'px';
+      canvas.style.height = (total * cssUnit) + 'px';
+    }
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = dark;
+    for (var r = 0; r < res.size; r++) {
+      for (var c = 0; c < res.size; c++) {
+        if (res.modules[r][c]) {
+          ctx.fillRect((c + quiet) * unit, (r + quiet) * unit, unit, unit);
+        }
+      }
+    }
+    return res;
+  }
+
+  root.SudianQR = { matrix: matrix, draw: draw };
+}(window));
+</script>
+
+<!-- =========================================================
+     页面逻辑
+     ========================================================= -->
+<script>
+(function () {
+  'use strict';
+
+  var CERT_W = 1122;
+  var CERT_H = 792;
+
+  var els = {
+    formView: document.getElementById('vqcFormView'),
+    certView: document.getElementById('vqcCertView'),
+    form: document.getElementById('vqcForm'),
+    code: document.getElementById('vqcCode'),
+    id6: document.getElementById('vqcId6'),
+    alert: document.getElementById('vqcAlert'),
+    submit: document.getElementById('vqcSubmit'),
+    stage: document.getElementById('vqcStage'),
+    cert: document.getElementById('vqcCert'),
+    qr: document.getElementById('vqcQr'),
+    print: document.getElementById('vqcPrint'),
+    copy: document.getElementById('vqcCopy'),
+    back: document.getElementById('vqcBack'),
+    zoomHint: document.getElementById('vqcZoomHint'),
+    time: document.getElementById('vqcTime')
+  };
+
+  /* ---------- 工具 ---------- */
+
+  function pad2(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function fmtDate(iso) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(iso || '').trim());
+    if (!m) { return iso || '—'; }
+    return m[1] + '年' + pad2(parseInt(m[2], 10)) + '月' + pad2(parseInt(m[3], 10)) + '日';
+  }
+
+  function fmtNow(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function normalizeCode(raw) {
+    return String(raw || '')
+      .replace(/[\s\u3000]+/g, '')
+      .replace(/[－—–]/g, '-')
+      .toUpperCase();
+  }
+
+  function showAlert(msg, type) {
+    els.alert.textContent = msg;
+    els.alert.className = 'vqc-alert is-on ' + (type === 'warn' ? 'is-warn' : 'is-error');
+  }
+
+  function clearAlert() {
+    els.alert.className = 'vqc-alert';
+    els.alert.textContent = '';
+  }
+
+  function setText(id, val) {
+    var node = document.getElementById(id);
+    if (node) { node.textContent = (val === undefined || val === null || val === '') ? '—' : val; }
+  }
+
+  /* ---------- 二维码 ---------- */
+
+  function queryPageUrl() {
+    if (VQC_CONFIG.queryUrl) { return VQC_CONFIG.queryUrl; }
+    var l = window.location;
+    var path = l.pathname;
+    /* 中文路径在 pathname 里是 %E8%81%8C... 形式，会更长；解码后能显著缩短二维码内容 */
+    try { path = decodeURIComponent(path); } catch (e) { /* 保留原样 */ }
+    return l.origin + path;
+  }
+
+  function renderQr() {
+    try {
+      window.SudianQR.draw(els.qr, queryPageUrl(), { dark: '#0E1A2B', light: '#FFFFFF', cssUnit: 3 });
+    } catch (e) {
+      var box = els.qr.parentNode;
+      box.innerHTML = '<div style="font-size:11px;color:#8A7A57;line-height:1.5;padding:6px;">二维码内容过长<br>请缩短页面地址</div>';
+    }
+  }
+
+  /* ---------- 视图切换 ---------- */
+
+  function fitCert() {
+    /* 视图刚切换时 stage 可能还没完成布局，clientWidth 会是 0，这里逐级兜底 */
+    var avail = els.stage.clientWidth || els.certView.clientWidth ||
+      document.documentElement.clientWidth || window.innerWidth || 0;
+    if (!avail) { return; }
+    if (avail > CERT_W) { avail = CERT_W; }
+    var zoom = els.stage.classList.contains('is-zoom');
+
+    if (zoom) {
+      /* 手机端点击放大：按 1:1 显示，允许左右滑动 */
+      els.cert.style.position = 'relative';
+      els.cert.style.transform = 'none';
+      els.cert.style.left = '0';
+      els.cert.style.top = '0';
+      els.stage.style.height = CERT_H + 'px';
+      els.stage.style.overflowX = 'auto';
+      return;
+    }
+
+    var s = Math.min(avail / CERT_W, 1);
+    els.cert.style.transformOrigin = 'top left';
+    els.cert.style.transform = 'scale(' + s + ')';
+    els.cert.style.position = 'absolute';
+    els.cert.style.top = '0';
+    els.cert.style.left = Math.max(0, (avail - CERT_W * s) / 2) + 'px';
+    els.stage.style.overflowX = 'hidden';
+    els.stage.style.height = (CERT_H * s) + 'px';
+  }
+
+  function showCert() {
+    els.formView.hidden = true;
+    els.certView.hidden = false;
+    requestAnimationFrame(function () {
+      fitCert();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    });
+    /* 双保险：部分主题/浏览器首帧拿不到宽度，稍后再算一次 */
+    setTimeout(fitCert, 60);
+    setText('vqcTime', fmtNow(new Date()));
+  }
+
+  function showForm() {
+    els.certView.hidden = true;
+    els.formView.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  /* ---------- 填充证书 ---------- */
+
+  function dateParts(iso) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(iso || '').trim());
+    if (!m) { return null; }
+    return { y: m[1], m: pad2(parseInt(m[2], 10)), d: pad2(parseInt(m[3], 10)) };
+  }
+
+  function fillCert(c) {
+    var no = c.no || '';
+    setText('ctNo2', no);
+    setText('ctName', c.name);
+    setText('ctId', c.idcard);
+    setText('ctCat', c.category);
+    setText('ctMajor', c.major);
+    setText('ctValid', c.valid || '三年');
+
+    var s = dateParts(c.start);
+    var e = dateParts(c.end);
+    var is = dateParts(c.issue);
+
+    setText('ctY1', s ? s.y : '—');
+    setText('ctM1', s ? s.m : '—');
+    setText('ctD1', s ? s.d : '—');
+    setText('ctY2', e ? e.y : '—');
+    setText('ctM2', e ? e.m : '—');
+    setText('ctD2', e ? e.d : '—');
+    setText('ctIY', is ? is.y : '—');
+    setText('ctIM', is ? is.m : '—');
+    setText('ctID', is ? is.d : '—');
+
+    setText('fcNo', no);
+    setText('fcName', c.name);
+    setText('fcId', c.idcard);
+    setText('fcCat', c.category);
+    setText('fcOrg', c.org);
+    setText('fcMajor', c.major);
+    setText('fcPeriod', fmtDate(c.start) + ' 至 ' + fmtDate(c.end));
+    setText('fcResult', c.result || '合格');
+    setText('fcIssue', fmtDate(c.issue));
+    setText('fcValid', c.valid || '三年');
+  }
+
+  function normalizeId6(raw) {
+    return String(raw || '').replace(/[\s\u3000]+/g, '').toUpperCase();
+  }
+
+  function apiUrl(code, id6) {
+    var no = encodeURIComponent(code);
+    var tail = encodeURIComponent(id6);
+    if (VQC_CONFIG.apiUrl) {
+      return VQC_CONFIG.apiUrl + (VQC_CONFIG.apiUrl.indexOf('?') > -1 ? '&' : '?') +
+        'no=' + no + '&id6=' + tail;
+    }
+    var origin = window.location.origin;
+    /* 固定链接为「朴素」模式时 /wp-json/ 不可用，自动退回 rest_route 形式 */
+    var pretty = origin + '/wp-json/sudian/v1/cert?no=' + no + '&id6=' + tail;
+    var plain = origin + '/?rest_route=/sudian/v1/cert&no=' + no + '&id6=' + tail;
+    return { pretty: pretty, plain: plain };
+  }
+
+  function fetchCert(code, id6) {
+    var urls = apiUrl(code, id6);
+    var list = typeof urls === 'string' ? [urls] : [urls.pretty, urls.plain];
+
+    function tryOne(i) {
+      return fetch(list[i], {
+        headers: { 'Accept': 'application/json' },
+        credentials: 'same-origin'
+      }).then(function (r) {
+        /* 429（限流）也带 JSON 说明，需要读出来给用户看 */
+        if (r.ok || r.status === 429) { return r.json(); }
+        throw new Error('HTTP ' + r.status);
+      }).catch(function (err) {
+        if (i + 1 < list.length) { return tryOne(i + 1); }
+        throw err;
+      });
+    }
+    return tryOne(0);
+  }
+
+  function setBusy(on) {
+    els.submit.disabled = !!on;
+    els.submit.textContent = on ? '查询中…' : '查 询 证 书';
+  }
+
+  function notFoundMsg() {
+    return '未查询到该证书，请核对证书编号与身份证后六位。如确认无误，请联系发证机构核实。';
+  }
+
+  function lookup(rawCode, rawId6, silent) {
+    var code = normalizeCode(rawCode);
+    var id6 = normalizeId6(rawId6);
+
+    if (!code) {
+      if (!silent) { showAlert('请输入证书编号。', 'error'); els.code.focus(); }
+      return false;
+    }
+
+    if (!VQC_CONFIG.codePattern.test(code)) {
+      if (!silent) {
+        showAlert('证书编号格式不正确。应为 6–32 位字母、数字或连字符，例如 ' + VQC_CONFIG.codeSample + '，请对照证书核对后重新输入。', 'error');
+        els.code.focus();
+      }
+      return false;
+    }
+
+    if (!id6) {
+      if (!silent) { showAlert('请输入身份证号码后六位。', 'error'); els.id6.focus(); }
+      return false;
+    }
+
+    if (!/^[0-9]{6}$/.test(id6)) {
+      if (!silent) {
+        showAlert('身份证后六位应为 6 位数字或大写 X，例如 011234，请核对后重新输入。', 'error');
+        els.id6.focus();
+      }
+      return false;
+    }
+
+    /* 本地演示模式：直接用页面里的 CERTS */
+    if (VQC_CONFIG.useLocal) {
+      var local = CERTS[code];
+      var tail = local ? String(local.idtail || local.id6 || '').toUpperCase() : '';
+      if (!local || (tail && tail !== id6)) {
+        if (!silent) {
+          showAlert(notFoundMsg(), 'error');
+          els.code.focus();
+        }
+        return false;
+      }
+      clearAlert();
+      fillCert(local);
+      showCert();
+      return true;
+    }
+
+    setBusy(true);
+    fetchCert(code, id6).then(function (res) {
+      setBusy(false);
+      if (!res || !res.found) {
+        var msg = notFoundMsg();
+        if (res && res.error === 'rate') { msg = '查询过于频繁，请稍后再试。'; }
+        else if (res && res.error === 'format') { msg = '证书编号格式不正确，请对照证书核对后重新输入。'; }
+        else if (res && res.error === 'idformat') { msg = '身份证后六位应为 6 位数字或大写 X，请核对后重新输入。'; }
+        else if (res && res.error === 'noid') { msg = '该证书登记信息不完整，请联系发证机构核实。'; }
+        showAlert(msg, 'error');
+        els.code.focus();
+        return;
+      }
+      clearAlert();
+      fillCert(res.cert);
+      showCert();
+    }).catch(function () {
+      setBusy(false);
+      showAlert('查询服务暂时不可用，请稍后重试，或直接联系发证机构核实。', 'error');
+    });
+    return true;
+  }
+
+  /* ---------- 打印 ---------- */
+
+  function certMarkupForPrint() {
+    var clone = els.cert.cloneNode(true);
+    var canvas = clone.querySelector('canvas');
+    if (canvas) {
+      var img = document.createElement('img');
+      try {
+        img.src = els.qr.toDataURL('image/png');
+      } catch (e) {
+        img.src = '';
+      }
+      img.alt = '证书查询二维码';
+      var rect = els.qr.getBoundingClientRect();
+      if (rect.width) {
+        img.style.width = Math.round(rect.width) + 'px';
+        img.style.height = Math.round(rect.width) + 'px';
+      }
+      canvas.parentNode.replaceChild(img, canvas);
+    }
+    return clone.outerHTML;
+  }
+
+  function printCert() {
+    var css = document.getElementById('vqcCertStyle').textContent;
+    var html =
+      '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">' +
+      '<title>职业培训合格证书</title><style>' +
+      css +
+      '\n@page{size:A4 landscape;margin:0;}' +
+      'html,body{margin:0;padding:0;background:#fff;}' +
+      '.vqc-cert{margin:0 auto;transform:none!important;position:relative!important;}' +
+      '@media screen{body{padding:16px 0;}}' +
+      '</style></head><body>' +
+      certMarkupForPrint() +
+      '</body></html>';
+
+    var w = window.open('', '_blank');
+    if (!w) {
+      alert('浏览器拦截了新窗口，请允许弹出窗口后重试；或直接按 Ctrl+P 打印本页。');
+      return;
+    }
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+
+    var done = false;
+    function go() {
+      if (done) { return; }
+      done = true;
+      try { w.focus(); w.print(); } catch (e) {}
+    }
+    if (w.document.readyState === 'complete') {
+      setTimeout(go, 260);
+    } else {
+      w.onload = function () { setTimeout(go, 260); };
+      setTimeout(go, 1200);
+    }
+  }
+
+  /* ---------- 复制链接 ---------- */
+
+  function copyLink() {
+    var url = window.location.origin + window.location.pathname +
+      '?no=' + encodeURIComponent(normalizeCode(els.code.value)) +
+      '&id6=' + encodeURIComponent(normalizeId6(els.id6.value));
+
+    function done(ok) {
+      var old = els.copy.innerHTML;
+      els.copy.textContent = ok ? '已复制' : '复制失败，请手动复制';
+      setTimeout(function () { els.copy.innerHTML = old; }, 1600);
+      if (!ok && window.prompt) { window.prompt('请手动复制下面的链接：', url); }
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done(ok);
+    }
+  }
+
+  /* ---------- 事件 ---------- */
+
+  els.form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    lookup(els.code.value, els.id6.value, false);
+  });
+
+  els.code.addEventListener('input', function () {
+    var pos = this.selectionStart;
+    var v = this.value.toUpperCase();
+    if (v !== this.value) {
+      this.value = v;
+      try { this.setSelectionRange(pos, pos); } catch (e) {}
+    }
+    if (els.alert.classList.contains('is-on')) { clearAlert(); }
+  });
+
+  els.id6.addEventListener('input', function () {
+    var pos = this.selectionStart;
+    var v = this.value.toUpperCase().replace(/[^0-9X]/g, '');
+    if (v !== this.value) {
+      this.value = v;
+      try { this.setSelectionRange(pos, pos); } catch (e) {}
+    }
+    if (els.alert.classList.contains('is-on')) { clearAlert(); }
+  });
+
+  els.back.addEventListener('click', showForm);
+  els.print.addEventListener('click', printCert);
+  els.copy.addEventListener('click', copyLink);
+
+  /* 手机端点击证书放大 / 还原 */
+  els.stage.addEventListener('click', function () {
+    if (window.innerWidth > 780) { return; }
+    var zoomed = els.stage.classList.toggle('is-zoom');
+    if (zoomed) {
+      els.stage.scrollLeft = 0;
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    if (els.zoomHint) { els.zoomHint.textContent = zoomed ? '轻点证书可还原大小' : '轻点证书可放大查看'; }
+    fitCert();
+  });
+
+  var ro = null;
+  window.addEventListener('resize', function () {
+    if (els.certView.hidden) { return; }
+    if (ro) { cancelAnimationFrame(ro); }
+    ro = requestAnimationFrame(fitCert);
+  });
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      if (!els.certView.hidden) { fitCert(); }
+    }).observe(els.stage);
+  }
+
+  /* ---------- 初始化 ---------- */
+
+  renderQr();
+
+  // 支持 ?no=XXXX / #XXXX 直达（便于以后做"一证一码"）
+  var qs = new URLSearchParams(window.location.search);
+  var preset = qs.get('no') || qs.get('code') || (window.location.hash || '').replace(/^#/, '');
+  var presetId = qs.get('id6') || qs.get('id') || '';
+  if (preset && presetId) {
+    els.code.value = normalizeCode(preset);
+    els.id6.value = normalizeId6(presetId);
+    lookup(preset, presetId, false);
+  } else if (preset) {
+    els.code.value = normalizeCode(preset);
+  }
+})();
+</script>
+</div>

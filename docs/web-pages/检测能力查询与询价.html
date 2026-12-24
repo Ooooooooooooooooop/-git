@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>检测能力查询与在线询价</title>
+<style>
+.inq-wrap{--blue:#1367D6;--blue-d:#0E4FA8;--line:#E7EBF0;--line-2:#D5DCE5;--txt:#1F2733;--sub:#5B6675;--bg:#F5F7FA;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--txt);font-size:14px;line-height:1.6;max-width:1200px;margin:0 auto;padding:24px 16px 48px;box-sizing:border-box;}
+.inq-wrap *{box-sizing:border-box;}
+.inq-wrap h1{font-size:22px;margin:0 0 6px;font-weight:700;}
+.inq-lead{color:var(--sub);margin:0 0 18px;font-size:13px;}
+.inq-steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;}
+.inq-step{background:#fff;border:1px solid var(--line);border-radius:4px;padding:6px 12px;font-size:13px;color:var(--sub);}
+.inq-step b{color:var(--blue);margin-right:4px;}
+.inq-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:20px;align-items:start;}
+.inq-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:16px;}
+.inq-card>h2{font-size:15px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line);font-weight:700;}
+.inq-search{width:100%;border:1px solid var(--line-2);border-radius:4px;padding:9px 12px;font-size:13.5px;margin-bottom:12px;}
+.inq-search:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(19,103,214,.12);}
+.inq-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.inq-tab{border:1px solid var(--line-2);background:#fff;color:var(--sub);border-radius:4px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;}
+.inq-tab.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+.inq-std{border:1px solid var(--line);border-radius:5px;margin-bottom:10px;}
+.inq-std-head{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:#FAFBFD;cursor:pointer;}
+.inq-std-name{font-size:13px;font-weight:700;line-height:1.5;flex:1;min-width:0;}
+.inq-std-count{font-size:12px;color:var(--sub);white-space:nowrap;}
+.inq-std-head input{margin-top:3px;width:15px;height:15px;accent-color:var(--blue);flex:none;}
+.inq-std-body{padding:4px 12px 10px 38px;}
+.inq-item{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);cursor:pointer;}
+.inq-item:last-child{border-bottom:0;}
+.inq-item input{margin-top:3px;width:15px;height:15px;accent-color:var(--blue);flex:none;}
+.inq-ip{font-size:13px;line-height:1.5;}
+.inq-il{display:block;font-size:12px;color:var(--sub);margin-top:2px;}
+.inq-empty{color:var(--sub);font-size:13px;padding:14px;text-align:center;}
+.inq-selbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;}
+.inq-selbar b{color:var(--blue);}
+.inq-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;}
+.inq-chip{display:inline-flex;align-items:center;gap:6px;background:#EEF4FE;border:1px solid #D6E4FB;color:var(--blue-d);border-radius:4px;padding:3px 8px;font-size:12px;}
+.inq-chip button{border:0;background:none;color:var(--blue);cursor:pointer;font-size:14px;line-height:1;padding:0;}
+.inq-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;}
+.inq-field{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.inq-field.full{grid-column:1/-1;}
+.inq-field label{font-size:12.5px;color:var(--sub);font-weight:600;}
+.inq-field input,.inq-field select,.inq-field textarea{width:100%;border:1px solid var(--line-2);border-radius:4px;padding:8px 10px;font-size:13.5px;font-family:inherit;color:var(--txt);background:#fff;}
+.inq-field textarea{resize:vertical;min-height:60px;}
+.inq-field input:focus,.inq-field select:focus,.inq-field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(19,103,214,.12);}
+.inq-addrow{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-top:10px;}
+.inq-addrow input{border:1px solid var(--line-2);border-radius:4px;padding:7px 9px;font-size:13px;font-family:inherit;}
+.inq-btn{appearance:none;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:4px;padding:9px 18px;font-size:14px;cursor:pointer;font-family:inherit;line-height:1.2;}
+.inq-btn:hover{background:var(--blue-d);border-color:var(--blue-d);}
+.inq-btn.ghost{background:#fff;color:var(--blue);}
+.inq-btn.ghost:hover{background:#EEF4FE;}
+.inq-btn.gray{background:#fff;color:var(--sub);border-color:var(--line-2);}
+.inq-btn.gray:hover{background:var(--bg);}
+.inq-btn.block{width:100%;}
+.inq-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.inq-tip{font-size:12px;color:var(--sub);margin:10px 0 0;line-height:1.6;}
+.inq-result{margin-top:4px;}
+.inq-sheet{background:#fff;border:1px solid var(--line);border-radius:4px;padding:14mm 13mm;color:#000;font-family:"SimSun","宋体","Songti SC",serif;font-size:10.5pt;line-height:1.6;}
+.inq-sheet h3{text-align:center;font-size:16pt;font-family:"SimHei","黑体",sans-serif;margin:0 0 4px;letter-spacing:2px;}
+.inq-sheet .inq-meta{font-size:9.5pt;color:#333;margin-bottom:8px;}
+.inq-sheet table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0;}
+.inq-sheet th,.inq-sheet td{border:1px solid #000;padding:4px 6px;vertical-align:top;word-break:break-word;}
+.inq-sheet th{background:#F2F2F2;text-align:center;font-weight:700;}
+.inq-sheet .inq-note{font-size:9pt;color:#444;margin-top:8px;}
+.inq-text{width:100%;min-height:260px;border:1px solid var(--line-2);border-radius:4px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;background:#FAFBFD;color:var(--txt);}
+.inq-copyok{color:#1a7f37;font-size:12.5px;margin-left:8px;display:none;}
+@media (max-width:960px){
+  .inq-grid{grid-template-columns:1fr;}
+  .inq-form-grid{grid-template-columns:1fr;}
+  .inq-addrow{grid-template-columns:1fr 1fr;}
+  .inq-sheet{padding:9mm 7mm;font-size:9.5pt;}
+}
+@media print{
+  .inq-wrap{max-width:none;padding:0;}
+  .inq-steps,.inq-grid,.inq-actions,.inq-text,.inq-copyok,.inq-no-print{display:none !important;}
+  .inq-result{display:block;}
+  .inq-sheet{border:0;padding:0;}
+  @page{size:A4;margin:14mm;}
+}
+</style>
+</head>
+<body>
+<div class="inq-wrap">
+  <h1>检测能力查询与在线询价</h1>
+  <p class="inq-lead">按产品、标准或检测项目检索能力范围，勾选后填写样品与联系方式，一键生成检测需求清单，可复制发送给业务或导出 Word / 打印。清单仅用于需求沟通，不构成正式委托。</p>
+
+  <div class="inq-steps">
+    <span class="inq-step"><b>1</b>查询并勾选检测项目</span>
+    <span class="inq-step"><b>2</b>填写样品与联系方式</span>
+    <span class="inq-step"><b>3</b>生成清单并复制 / 导出</span>
+  </div>
+
+  <div class="inq-grid">
+    <!-- 左：能力查询 -->
+    <div>
+      <div class="inq-card">
+        <h2>检测能力范围</h2>
+        <input class="inq-search" id="inqSearch" type="text" placeholder="搜索检测项目、标准名称或限制范围…">
+        <div class="inq-tabs" id="inqTabs"></div>
+        <div class="inq-selbar">已选 <b id="inqSelCount">0</b> 项
+          <button class="inq-btn gray" id="inqClearSel" type="button" style="padding:4px 12px;font-size:12px;">清空勾选</button>
+        </div>
+        <div class="inq-chips" id="inqChips"></div>
+        <div id="inqStdList"></div>
+      </div>
+    </div>
+
+    <!-- 右：询价信息 -->
+    <div>
+      <div class="inq-card">
+        <h2>询价信息</h2>
+        <div class="inq-form-grid">
+          <div class="inq-field full"><label>委托单位 / 客户名称</label><input type="text" id="fCompany" placeholder="请填写单位或个人名称"></div>
+          <div class="inq-field"><label>联系人</label><input type="text" id="fContact"></div>
+          <div class="inq-field"><label>联系电话</label><input type="tel" id="fPhone"></div>
+          <div class="inq-field full"><label>邮箱（选填）</label><input type="email" id="fEmail"></div>
+          <div class="inq-field"><label>样品名称</label><input type="text" id="fSampleName"></div>
+          <div class="inq-field"><label>规格 / 型号</label><input type="text" id="fSpec"></div>
+          <div class="inq-field"><label>样品数量</label><input type="text" id="fQty"></div>
+          <div class="inq-field"><label>期望周期</label>
+            <select id="fCycle"><option value="">不限 / 常规</option><option value="常规">常规</option><option value="加急">加急</option></select>
+          </div>
+          <div class="inq-field"><label>报告语言</label>
+            <select id="fLang"><option value="">中文</option><option value="中文">中文报告</option><option value="中英文">中英文报告</option></select>
+          </div>
+          <div class="inq-field full"><label>备注（特殊要求、技术协议、样品说明等）</label><textarea id="fRemark"></textarea></div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label style="font-size:12.5px;color:var(--sub);font-weight:600;display:block;margin-bottom:6px;">其它检测项目（能力范围外可手动添加）</label>
+          <div class="inq-addrow">
+            <input type="text" id="exName" placeholder="检测项目">
+            <input type="text" id="exStd" placeholder="依据标准 / 方法">
+            <input type="text" id="exLimit" placeholder="限制范围 / 备注">
+            <button class="inq-btn ghost" id="exAdd" type="button">添加</button>
+          </div>
+        </div>
+
+        <div class="inq-actions">
+          <button class="inq-btn block" id="inqGen" type="button">生成询价清单</button>
+        </div>
+        <p class="inq-tip">生成后可复制全文粘贴到微信 / 邮件，或导出 Word、打印。正式检测项目、周期、费用以双方确认的委托合同或委托书为准。业务咨询：0511-80859336，service@jssdtc.com。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结果 -->
+  <div class="inq-result" id="inqResult" style="display:none;">
+    <div class="inq-card">
+      <h2>询价清单预览</h2>
+      <div class="inq-actions inq-no-print" style="margin-top:0;margin-bottom:14px;">
+        <button class="inq-btn" id="inqSubmit" type="button">提交询价</button>
+        <button class="inq-btn ghost" id="inqCopy" type="button">复制全文</button>
+        <button class="inq-btn ghost" id="inqWord" type="button">导出 Word</button>
+        <button class="inq-btn gray" id="inqPrint" type="button">打印 / 另存 PDF</button>
+        <span class="inq-copyok" id="inqCopyOk">已复制到剪贴板</span>
+        <span id="inqSubmitMsg" style="display:none;font-size:13px;align-self:center;"></span>
+      </div>
+      <div class="inq-sheet" id="inqSheet"></div>
+      <details style="margin-top:14px;">
+        <summary style="cursor:pointer;font-size:13px;color:var(--sub);">查看纯文本版（便于复制到微信 / 邮件）</summary>
+        <textarea class="inq-text" id="inqText" readonly style="margin-top:10px;"></textarea>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+const INQ_CAPACITY = {"categories":[{"name":"电子电气产品","standards":[{"name":"低压成套开关设备和控制设备第 1 部分：总则\nGB/T 7251.1-2023","items":[{"no":"1","name":"耐腐蚀性-盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"2","name":"耐腐蚀性-交变湿热试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"3","name":"绝缘材料性能外壳热稳定性","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"},{"no":"4","name":"电气间隙","limit":""},{"no":"5","name":"爬电距离","limit":""},{"no":"6","name":"机械碰撞的防护(IK 代码)","limit":"只测：IK07～IK10"},{"no":"7","name":"防止触及带电部分以及\n外来固体和水的进入（I P 代码）","limit":"只测：IP30 和 IP40"},{"no":"8","name":"工频耐受电压试验","limit":"只测：最大试验电压≤5kV"},{"no":"9","name":"成套设备外露可导电部分与保护电路之间的有效接地的连续性","limit":""}]},{"name":"低压成套开关设备和控制设备空壳体的一般要求\nGB/T 20641-2025","items":[{"no":"1","name":"耐腐蚀性-盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"2","name":"耐腐蚀性-交变湿热试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"3","name":"静负载","limit":""},{"no":"4","name":"防止外部机\n械碰撞防护等级(IK 代码)","limit":"只测：IK07～IK10"},{"no":"5","name":"防止接近危险部件和防止固体异物\n和/或水的进入的防护等级(IP 代码)","limit":"只测：IP30 和 IP40"},{"no":"6","name":"介电强度","limit":""},{"no":"7","name":"保护电路连续性","limit":""},{"no":"8","name":"热稳定性","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}]},{"name":"电工用铜、铝及其合金母线 第1 部分：铜和铜合金母线\nGB/T 5585.1-2018","items":[{"no":"1","name":"尺寸及偏差","limit":""},{"no":"2","name":"20℃直流电阻率","limit":"只测：截面积≤240mm2"},{"no":"3","name":"导电率","limit":"只测：截面积≤240mm2"}]},{"name":"电工用铜、铝及其合金母线 第2 部分：铝和铝合金母线\nGB/T 5585.2-2018","items":[{"no":"1","name":"尺寸及偏差","limit":""},{"no":"2","name":"20℃直流电阻率","limit":"只测：截面积≤240mm2"},{"no":"3","name":"导电率","limit":"只测：截面积≤240mm2"}]},{"name":"低压成套开关设备和控制设备绝缘支撑部件和绝缘材料\nJB/T 10316-2013","items":[{"no":"1","name":"尺寸","limit":""},{"no":"2","name":"耐热性能试验","limit":""},{"no":"3","name":"电气间隙","limit":""},{"no":"4","name":"爬电距离","limit":""},{"no":"5","name":"工频耐压试验","limit":"只测：最大试验电压≤5kV"},{"no":"6","name":"耐湿热性能试验","limit":""},{"no":"7","name":"高温性能试验","limit":""},{"no":"8","name":"低温性能试验","limit":""},{"no":"9","name":"跌落试验","limit":""}]},{"name":"电气绝缘用薄膜 第 4 部分：聚酯薄膜\nGB/T 13542.4-2024","items":[{"no":"1","name":"厚度","limit":"只用：机械法，不测：4 型、 5 型"}]},{"name":"电气绝缘用薄膜 第 2 部分：试验方法\nGB/T 13542.2-2021","items":[{"no":"1","name":"厚度","limit":"只用：机械法，不测：4 型、 5 型"},{"no":"2","name":"电气强度\n（交流试验）","limit":"只用：直径为 6mm 电极系统，只测：最大试验电压≤5kV"}]},{"name":"建筑用网格式金属电缆桥架JG/T 491-2016","items":[{"no":"1","name":"制造精度","limit":""},{"no":"2","name":"防腐性能","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"3","name":"电气连续性","limit":""},{"no":"4","name":"安全工作载荷性能","limit":""}]},{"name":"玻璃钢电缆桥架 NB/T 10287-2019","items":[{"no":"1","name":"制造精度","limit":""},{"no":"2","name":"机械载荷试验","limit":""},{"no":"3","name":"撞击试验","limit":""},{"no":"4","name":"耐低温坠落性能试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"},{"no":"5","name":"耐高温性能试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}]},{"name":"节能耐腐蚀钢制电缆桥架GB/T 23639-2017","items":[{"no":"1","name":"制造精度","limit":""},{"no":"2","name":"涂层厚度","limit":""},{"no":"3","name":"涂层附着力","limit":""},{"no":"4","name":"盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"5","name":"电气性能","limit":""},{"no":"6","name":"抗冲击性能","limit":""},{"no":"7","name":"防护等级","limit":""},{"no":"8","name":"承载能力","limit":""},{"no":"9","name":"镀锌钢板锌层厚度","limit":""},{"no":"10","name":"涂层导电性","limit":""},{"no":"11","name":"涂层绝缘性","limit":""},{"no":"12","name":"节材率","limit":""}]},{"name":"建筑抗震支吊架通用技术条件GB/T 37267-2018","items":[{"no":"1","name":"防腐性能","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"2","name":"涂层厚度","limit":""},{"no":"3","name":"尺寸及公差","limit":""}]},{"name":"装配式支吊架通用技术要求GB/T 38053-2019","items":[{"no":"1","name":"防腐性能","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"2","name":"质量","limit":""}]},{"name":"钢制电缆桥架工程技术规程T/CECS 31-2017","items":[{"no":"1","name":"电气连续性","limit":""},{"no":"2","name":"尺寸精度","limit":""},{"no":"3","name":"锌层厚度","limit":""},{"no":"4","name":"涂层厚度","limit":""},{"no":"5","name":"涂层附着力","limit":""},{"no":"6","name":"涂层冲击强度","limit":""},{"no":"7","name":"涂层导电性检测","limit":"只测：耐腐气相缓蚀(VCI)双金属无机防腐层"},{"no":"8","name":"锌层附着力","limit":""},{"no":"9","name":"锌层均匀性","limit":""},{"no":"10","name":"盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"11","name":"交变湿热试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"},{"no":"12","name":"载荷试验","limit":""}]},{"name":"防火电缆桥架\nJB/T 13994-2022","items":[{"no":"1","name":"电气连续性","limit":""},{"no":"2","name":"尺寸精度","limit":""},{"no":"3","name":"防护等级","limit":""},{"no":"4","name":"耐腐蚀","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"5","name":"正常机械载荷","limit":""},{"no":"6","name":"耐撞击","limit":""}]},{"name":"铝合金电缆桥架技术规程CECS 106：2000","items":[{"no":"1","name":"尺寸精度","limit":""},{"no":"2","name":"涂层附着力","limit":""},{"no":"3","name":"涂层冲击强度","limit":""},{"no":"4","name":"盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm"},{"no":"5","name":"焊接或铆接质量","limit":""},{"no":"6","name":"防护层厚度 -氧化（电泳）膜","limit":""},{"no":"7","name":"防护层厚度 -涂层（漆层）","limit":""},{"no":"8","name":"荷载试验及挠度测试","limit":""},{"no":"9","name":"端部连接电阻","limit":""}]},{"name":"电缆管理 电缆托盘系统和电缆梯架系统\nGB/T 21762-2008","items":[{"no":"1","name":"电气连续性","limit":""},{"no":"2","name":"涂层厚度","limit":""},{"no":"3","name":"中性盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"4","name":"耐撞击","limit":""},{"no":"5","name":"电气非传导性","limit":""},{"no":"6","name":"尺寸","limit":""},{"no":"7","name":"紧固件性能","limit":""},{"no":"8","name":"机械强度","limit":""}]},{"name":"电缆管理 电缆托盘系统和电缆梯架系统\nIEC 61537:2006","items":[{"no":"1","name":"电气连续性","limit":"旧标准，仅限被引用时使用"},{"no":"2","name":"涂层厚度","limit":"旧标准，仅限被引用时使用"},{"no":"3","name":"中性盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm；旧标准，仅限被引用时使用"},{"no":"4","name":"耐撞击","limit":"旧标准，仅限被引用时使用"},{"no":"5","name":"电气非传导性","limit":"旧标准，仅限被引用时使用"},{"no":"6","name":"尺寸","limit":"旧标准，仅限被引用时使用"},{"no":"7","name":"紧固件性能","limit":"旧标准，仅限被引用时使用"},{"no":"8","name":"机械强度","limit":"旧标准，仅限被引用时使用"}]},{"name":"电控配电用电缆桥架JB/T 10216-2025","items":[{"no":"1","name":"尺寸精度","limit":""},{"no":"2","name":"机械载荷试验","limit":""},{"no":"3","name":"撞击试验","limit":""},{"no":"4","name":"中性盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"5","name":"表面防护层厚度试验","limit":""},{"no":"6","name":"表面防护层附着力试验","limit":""},{"no":"7","name":"保护电路连续性试验","limit":""},{"no":"8","name":"防护等级","limit":""}]},{"name":"铝合金电缆桥架\nNB/T 10292—2019","items":[{"no":"1","name":"尺寸精度","limit":""},{"no":"2","name":"结构性能","limit":""},{"no":"3","name":"防护层厚度 -氧化（电泳）膜","limit":""},{"no":"4","name":"防护层厚度 -涂层（漆层）","limit":""},{"no":"5","name":"荷载试验及挠度测试","limit":""},{"no":"6","name":"电气性能","limit":""},{"no":"7","name":"抗冲击性能","limit":""}]},{"name":"耐火电缆槽盒\nGB 29415-2013","items":[{"no":"1","name":"尺寸精度","limit":""},{"no":"2","name":"承载能力","limit":""}]},{"name":"机房走线架\nNB/T 10294-2019","items":[{"no":"1","name":"尺寸精度","limit":""},{"no":"2","name":"盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"3","name":"机械载荷试验","limit":""},{"no":"4","name":"撞击试验","limit":""},{"no":"5","name":"表面防护层厚度","limit":""},{"no":"6","name":"表面防护层附着力试验","limit":""},{"no":"7","name":"保护电路连续性","limit":""}]},{"name":"通信机房用走线架及走线梯YD/T 2947-2015","items":[{"no":"1","name":"涂层附着力","limit":""},{"no":"2","name":"盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"3","name":"结构尺寸","limit":""},{"no":"4","name":"接地要求","limit":""},{"no":"5","name":"机械负载性能","limit":"不测：支吊架额定均布载荷"},{"no":"6","name":"低温试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"},{"no":"7","name":"高温试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"},{"no":"8","name":"湿热试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}]},{"name":"通信机房用光纤槽道YD/T 3428-2018","items":[{"no":"1","name":"盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"},{"no":"2","name":"尺寸","limit":""},{"no":"3","name":"低温试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"},{"no":"4","name":"湿热试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"},{"no":"5","name":"均布载荷试验","limit":""},{"no":"6","name":"冲击试验","limit":""},{"no":"7","name":"跌落试验","limit":""},{"no":"8","name":"高温性能","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm ×600mm"}]},{"name":"高分子合金电缆桥架QB/T 5875-2023","items":[{"no":"1","name":"耐撞击","limit":""},{"no":"2","name":"尺寸及偏差","limit":""},{"no":"3","name":"电气强度","limit":""},{"no":"4","name":"电气非传导性","limit":""},{"no":"5","name":"安全工作载荷","limit":""}]}]},{"name":"参数","standards":[{"name":"磁性基体上非磁性覆盖层 覆盖层厚度测量 磁性法\nGB/T 4956-2025","items":[{"no":"1","name":"覆盖层厚度","limit":""}]},{"name":"磁性基体上非磁性覆盖层 覆盖层厚度测量 磁性法\nGB/T 4956-2003","items":[{"no":"1","name":"覆盖层厚度","limit":"旧标准，仅限被引用时使用"}]},{"name":"非磁性导电基体金属上非导电覆盖层 覆盖层厚度测量 振幅敏感涡流法\nGB/T 4957-2025","items":[{"no":"1","name":"覆盖层厚度","limit":""}]},{"name":"非磁性基体金属上非导电覆盖层 覆盖层厚度测量 涡流法\nGB/T 4957-2003","items":[{"no":"1","name":"覆盖层厚度","limit":"旧标准，仅限被引用时使用"}]},{"name":"金属覆盖层 钢铁制件热浸镀锌层技术要求及试验方法\nGB/T 13912-2020","items":[{"no":"1","name":"覆盖层厚度","limit":"只测：锌层厚度"},{"no":"2","name":"附着力","limit":""}]},{"name":"色漆和清漆 漆膜厚度的测定GB/T 13452.2-2008","items":[{"no":"1","name":"漆膜厚度","limit":"只用：磁性法 (方法 7B 磁通量测试仪和 7D 涡流测试仪)"}]},{"name":"漆膜耐冲击测定法GB/T 1732-2020","items":[{"no":"1","name":"漆膜耐冲击性能","limit":""}]},{"name":"钢产品镀锌层质量试验方法GB/T 1839-2025","items":[{"no":"1","name":"镀锌层质量","limit":"只用：重量法"}]},{"name":"铝及铝合金阳极氧化 氧化膜厚度的测量方法 第 1 部分：测量原则GB/T 8014.1-2005","items":[{"no":"1","name":"氧化膜厚度","limit":"只用：涡流测厚法"}]},{"name":"漆膜划圈试验\nGB/T 1720-2020","items":[{"no":"1","name":"附着力","limit":""}]},{"name":"色漆和清漆 划格试验GB/T 9286-2021","items":[{"no":"1","name":"附着力","limit":"只用：手动法切割涂层"}]},{"name":"机械产品表面防护层质量分等分级\nJB/T 8595-2014","items":[{"no":"1","name":"附着力","limit":"只测：涂层附着力"}]},{"name":"金属基体上的金属覆盖层电沉积和化学沉积层附着强度试验方法评述GB/T 5270-2005","items":[{"no":"1","name":"附着力","limit":"只用：划线和划格试验；旧标准，仅限被引用时使用"}]},{"name":"金属基体上的金属覆盖层 电沉积和化学沉积层 附着强度试验方法评述GB/T 5270-2024","items":[{"no":"1","name":"附着力","limit":"只用：划线和划格试验"}]},{"name":"电工电子产品环境试验 第 2 部分:试验方法 试验 A:低温\nGB/T 2423.1-2008","items":[{"no":"1","name":"低温试验","limit":"只测：试验 Ab;-40℃~室温、试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm×600mm"}]},{"name":"电工电子产品环境试验 第 2 部分:试验方法 试验 B:高温\nGB/T 2423.2-2008","items":[{"no":"1","name":"高温试验","limit":"只测：试验 Bb;室温～150℃、试件尺寸≤内箱尺寸（长×宽×高5）00mm×500mm×600mm"}]},{"name":"环境试验 第 2 部分：试验方法\n试验 Cab：恒定湿热试验GB/T 2423.3-2016","items":[{"no":"1","name":"恒定湿热试验","limit":"只测：温度范围 20℃~70℃、湿度范围(30%～98%)RH；试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm×600mm"}]},{"name":"电工电子产品环境试验 第 2 部分:试验方法 试验 Db:交变湿热(12h+12h 循环)GB/T 2423.4-2008","items":[{"no":"1","name":"交变湿热试验","limit":"只测：温度范围 20℃~70℃、湿度范围(30%～98%)RH；试件尺寸≤内箱尺寸（长×宽×高）500mm×500mm×600mm"}]},{"name":"环境试验 第 2 部分：试验方法\n试验 Ka：盐雾GB/T 2423.17-2024","items":[{"no":"1","name":"盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm"}]},{"name":"电子电工产品环境试验 第 2部分：试验方法 试验 Ka：盐雾GB/T 2423.17-2008","items":[{"no":"1","name":"盐雾试验","limit":"只测：试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm ×500mm；旧标准，仅限被引用时使用"}]},{"name":"人造气氛腐蚀试验 盐雾试验GB/T 10125-2021","items":[{"no":"1","name":"盐雾试验","limit":"只测：中性盐雾试验；试件尺寸≤内箱尺寸（长×宽×高）900mm×600mm×500mm"}]},{"name":"电工电子产品环境试验 第 2 部分:试验方法 试验 Eh:锤击试验GB/T 2423.55-2006","items":[{"no":"1","name":"锤击 (撞击)试验","limit":"只测：试验 Eha：摆锤、严酷等级 2J 及以上试验装置；旧标准，仅限被引用时使用"}]},{"name":"环境试验 第 2 部分：试验方法\n试验 Eh：锤击试验GB/T 2423.55-2023","items":[{"no":"1","name":"锤击 (撞击)试验","limit":"只测：试验 Eha：摆锤、严酷等级 2J 及以上试验装置"}]},{"name":"电器设备外壳对外界机械碰撞的防护等级（IK 代码）\nGB/T 20138-2023","items":[{"no":"1","name":"锤击 (撞击)试验","limit":"只测：IK07～IK10"}]},{"name":"外壳防护等级(IP 代码) GB/T 4208-2017","items":[{"no":"1","name":"外壳防护试验","limit":"只测：IP30 和 IP40"}]},{"name":"电工电子产品着火危险试验 第21 部分:非正常热 球压试验方法\nGB/T 5169.21-2017","items":[{"no":"1","name":"球压试验","limit":"只用：方法 A:成品试验方法"}]},{"name":"电线电缆电性能试验方法 第 2部分:金属材料电阻率试验\nGB/T 3048.2-2007","items":[{"no":"1","name":"体积电阻率","limit":"只用：常规试验方法。\n只测：矩形导体，截面积≤240 mm2"}]},{"name":"裸电线试验方法 第2部分:尺寸测量\nGB/T 4909.2-2009","items":[{"no":"1","name":"尺寸及偏差","limit":"只测：矩形导体的宽度和厚度"}]},{"name":"绝缘材料电气强度试验方法 第1 部分:工频下试验\nGB/T 1408.1-2016","items":[{"no":"1","name":"工频电气强度试验","limit":"只测：最大试验电压≤5kV"}]}]}]};
+(function(){
+  'use strict';
+  const $=(s,el)=>(el||document).querySelector(s);
+  const $$=(s,el)=>Array.from((el||document).querySelectorAll(s));
+  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const nl2br=v=>esc(v).replace(/\n/g,'<br>');
+  const LS_SEL='inq_sel_v1', LS_FORM='inq_form_v1';
+  let selected=new Set(loadSel());
+  let activeCat='全部', keyword='', openStd=new Set();
+  let extra=loadExtra();
+
+  function loadSel(){try{return JSON.parse(localStorage.getItem(LS_SEL)||'[]');}catch(e){return[];}}
+  function loadExtra(){try{return JSON.parse(localStorage.getItem('inq_extra_v1')||'[]');}catch(e){return[];}}
+  function save(){try{localStorage.setItem(LS_SEL,JSON.stringify([...selected]));localStorage.setItem('inq_extra_v1',JSON.stringify(extra));}catch(e){}}
+
+  const ITEMS=[];
+  INQ_CAPACITY.categories.forEach((cat,ci)=>cat.standards.forEach((std,si)=>{
+    std.items.forEach((it,ii)=>ITEMS.push({id:ci+'-'+si+'-'+ii,ci,si,ii,cat:cat.name,std:std.name,name:it.name,limit:it.limit}));
+  }));
+  function chosenRows(){
+    const rows=ITEMS.filter(it=>selected.has(it.id));
+    extra.forEach((e,i)=>rows.push({id:'ex-'+i,name:e.name,std:e.std,limit:e.limit,extra:true}));
+    return rows;
+  }
+
+  function renderTabs(){
+    const cats=['全部',...INQ_CAPACITY.categories.map(c=>c.name)];
+    $('#inqTabs').innerHTML=cats.map(c=>`<button type="button" class="inq-tab ${c===activeCat?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  }
+  function stdMatch(std,kw){
+    if(!kw)return true;
+    if(std.name.toLowerCase().includes(kw))return true;
+    return std.items.some(it=>(it.name+' '+(it.limit||'')).toLowerCase().includes(kw));
+  }
+  function renderList(){
+    const kw=keyword.trim().toLowerCase();let html='';
+    INQ_CAPACITY.categories.forEach((cat,ci)=>{
+      if(activeCat!=='全部'&&cat.name!==activeCat)return;
+      cat.standards.forEach((std,si)=>{
+        if(!stdMatch(std,kw))return;
+        const vis=kw?std.items.filter(it=>(it.name+' '+(it.limit||'')+' '+std.name).toLowerCase().includes(kw)):std.items;
+        if(!vis.length)return;
+        const ids=std.items.map((_,ii)=>ci+'-'+si+'-'+ii);
+        const cnt=ids.filter(id=>selected.has(id)).length;
+        const all=cnt===ids.length, some=cnt>0&&!all;
+        const open=kw||openStd.has(ci+'-'+si);
+        html+=`<div class="inq-std">
+          <div class="inq-std-head" data-toggle="${ci}-${si}">
+            <input type="checkbox" data-stdall="${ci}-${si}" ${all?'checked':''} ${some?'data-ind="1"':''}>
+            <span class="inq-std-name">${nl2br(std.name)}</span>
+            <span class="inq-std-count">${cnt}/${ids.length}</span>
+          </div>
+          <div class="inq-std-body" ${open?'':'hidden'}>
+            ${vis.map(it=>{const ii=std.items.indexOf(it);const id=ci+'-'+si+'-'+ii;
+              return `<label class="inq-item"><input type="checkbox" data-item="${id}" ${selected.has(id)?'checked':''}>
+              <span class="inq-ip">${esc(it.name)}${it.limit?`<span class="inq-il">${esc(it.limit)}</span>`:''}</span></label>`;}).join('')}
+          </div></div>`;
+      });
+    });
+    $('#inqStdList').innerHTML=html||'<div class="inq-empty">没有匹配的检测项目</div>';
+    $$('#inqStdList input[data-stdall]').forEach(cb=>{if(cb.dataset.ind)cb.indeterminate=true;});
+  }
+  function renderChips(){
+    const rows=chosenRows();
+    $('#inqSelCount').textContent=rows.length;
+    $('#inqChips').innerHTML=rows.slice(0,40).map(r=>
+      `<span class="inq-chip">${esc(r.name)}<button type="button" data-rm="${r.id}" aria-label="移除">×</button></span>`).join('')
+      +(rows.length>40?`<span class="inq-chip">等 ${rows.length} 项</span>`:'');
+  }
+  function renderAll(){renderTabs();renderList();renderChips();}
+
+  /* 表单持久化 */
+  const FIELDS=['fCompany','fContact','fPhone','fEmail','fSampleName','fSpec','fQty','fCycle','fLang','fRemark'];
+  function saveForm(){const o={};FIELDS.forEach(id=>o[id]=$('#'+id).value);try{localStorage.setItem(LS_FORM,JSON.stringify(o));}catch(e){}}
+  function loadForm(){try{const o=JSON.parse(localStorage.getItem(LS_FORM)||'{}');FIELDS.forEach(id=>{if(o[id]!=null)$('#'+id).value=o[id];});}catch(e){}}
+
+  /* 事件 */
+  $('#inqTabs').addEventListener('click',e=>{const b=e.target.closest('.inq-tab');if(!b)return;activeCat=b.dataset.cat;renderTabs();renderList();});
+  $('#inqSearch').addEventListener('input',e=>{keyword=e.target.value;renderList();});
+  $('#inqStdList').addEventListener('change',e=>{
+    const cb=e.target;
+    if(cb.dataset.item){cb.checked?selected.add(cb.dataset.item):selected.delete(cb.dataset.item);save();renderList();renderChips();}
+    else if(cb.dataset.stdall){
+      const [ci,si]=cb.dataset.stdall.split('-').map(Number);
+      const ids=INQ_CAPACITY.categories[ci].standards[si].items.map((_,ii)=>ci+'-'+si+'-'+ii);
+      ids.forEach(id=>cb.checked?selected.add(id):selected.delete(id));
+      save();renderList();renderChips();
+    }
+  });
+  $('#inqStdList').addEventListener('click',e=>{
+    const h=e.target.closest('.inq-std-head');
+    if(h&&!e.target.matches('input')){const k=h.dataset.toggle;openStd.has(k)?openStd.delete(k):openStd.add(k);renderList();}
+  });
+  $('#inqChips').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-rm]');if(!b)return;const id=b.dataset.rm;
+    if(id.startsWith('ex-')){extra.splice(Number(id.split('-')[1]),1);}else selected.delete(id);
+    save();renderChips();renderList();
+  });
+  $('#inqClearSel').addEventListener('click',()=>{selected.clear();extra=[];save();renderAll();});
+  $('#exAdd').addEventListener('click',()=>{
+    const name=$('#exName').value.trim();if(!name){alert('请至少填写检测项目名称');return;}
+    extra.push({name,std:$('#exStd').value.trim(),limit:$('#exLimit').value.trim()});
+    $('#exName').value=$('#exStd').value=$('#exLimit').value='';save();renderChips();
+  });
+  FIELDS.forEach(id=>$('#'+id).addEventListener('input',saveForm));
+
+  function today(){const d=new Date();return d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日';}
+  function buildData(){
+    const rows=chosenRows();
+    return {
+      date:today(),
+      company:$('#fCompany').value.trim(),contact:$('#fContact').value.trim(),phone:$('#fPhone').value.trim(),email:$('#fEmail').value.trim(),
+      sample:$('#fSampleName').value.trim(),spec:$('#fSpec').value.trim(),qty:$('#fQty').value.trim(),
+      cycle:$('#fCycle').value,lang:$('#fLang').value,remark:$('#fRemark').value.trim(),rows
+    };
+  }
+  function textOf(d){
+    const L=[];
+    L.push('检测需求询价清单');
+    L.push('生成日期：'+d.date);
+    if(d.company)L.push('委托单位：'+d.company);
+    if(d.contact||d.phone)L.push('联系人/电话：'+[d.contact,d.phone].filter(Boolean).join(' / '));
+    if(d.email)L.push('邮箱：'+d.email);
+    if(d.sample||d.spec||d.qty)L.push('样品信息：'+[d.sample,d.spec,d.qty].filter(Boolean).join(' / '));
+    if(d.cycle)L.push('期望周期：'+d.cycle);
+    if(d.lang)L.push('报告语言：'+d.lang);
+    L.push('检测项目（共 '+d.rows.length+' 项）：');
+    d.rows.forEach((r,i)=>{
+      let line=(i+1)+'. '+r.name;
+      if(r.std)line+='（依据标准：'+r.std.replace(/\n/g,' ')+'）';
+      if(r.limit)line+='；限制范围：'+r.limit;
+      L.push(line);
+    });
+    if(d.remark)L.push('备注：'+d.remark);
+    L.push('');
+    L.push('说明：本清单仅用于检测需求沟通，最终检测项目、依据标准、周期与费用以双方确认的委托合同或委托书为准。');
+    L.push('业务咨询：0511-80859336；邮箱：service@jssdtc.com');
+    return L.join('\n');
+  }
+  function sheetHtml(d){
+    const trs=d.rows.map((r,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(r.name)}</td><td>${nl2br(r.std||'')}</td><td>${esc(r.limit||'')}</td></tr>`).join('')
+      ||'<tr><td colspan="4" style="text-align:center;color:#888">暂未选择检测项目</td></tr>';
+    const info=(k,v)=>v?`<b>${k}：</b>${esc(v)}　`:'';
+    return `<h3>检测需求询价清单</h3>
+      <div class="inq-meta">生成日期：${esc(d.date)}</div>
+      <table>
+        <colgroup><col style="width:8%"><col style="width:30%"><col style="width:34%"><col style="width:28%"></colgroup>
+        <thead><tr><th>序号</th><th>检测项目</th><th>依据标准（方法）</th><th>限制范围 / 备注</th></tr></thead>
+        <tbody>${trs}</tbody>
+      </table>
+      <div style="font-size:9.5pt;line-height:1.9;">
+        ${info('委托单位',d.company)}${info('联系人',d.contact)}${info('电话',d.phone)}${info('邮箱',d.email)}<br>
+        ${info('样品名称',d.sample)}${info('规格型号',d.spec)}${info('数量',d.qty)}<br>
+        ${info('期望周期',d.cycle)}${info('报告语言',d.lang)}
+        ${d.remark?`<br><b>备注：</b>${esc(d.remark)}`:''}
+      </div>
+      <p class="inq-note">说明：本清单仅用于检测需求沟通，最终检测项目、依据标准、周期与费用以双方确认的委托合同或委托书为准。业务咨询：0511-80859336；邮箱：service@jssdtc.com。</p>`;
+  }
+
+  $('#inqGen').addEventListener('click',()=>{
+    const d=buildData();
+    if(!d.rows.length){alert('请先勾选至少一个检测项目，或手动添加其它项目');return;}
+    if(!d.company){if(!confirm('尚未填写委托单位，是否继续生成？'))return;}
+    $('#inqSheet').innerHTML=sheetHtml(d);
+    $('#inqText').value=textOf(d);
+    $('#inqResult').style.display='block';
+    $('#inqResult').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  $('#inqCopy').addEventListener('click',async()=>{
+    const txt=$('#inqText').value;
+    try{await navigator.clipboard.writeText(txt);}
+    catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+    const ok=$('#inqCopyOk');ok.style.display='inline';setTimeout(()=>ok.style.display='none',1800);
+  });
+  $('#inqPrint').addEventListener('click',()=>window.print());
+  $('#inqWord').addEventListener('click',()=>{
+    const css=`@page{size:A4;margin:14mm;}body{font-family:"SimSun",serif;font-size:10.5pt;color:#000;}
+      table{border-collapse:collapse;width:100%;table-layout:fixed;}td,th{border:1px solid #000;padding:4px 6px;word-break:break-word;}
+      th{background:#F2F2F2;}h3{text-align:center;font-family:"SimHei";font-size:16pt;}
+      .inq-meta{font-size:9.5pt;}.inq-note{font-size:9pt;color:#444;}`;
+    const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><style>${css}</style></head><body>${$('#inqSheet').innerHTML}</body></html>`;
+    const blob=new Blob(['\ufeff',html],{type:'application/msword'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='检测需求询价清单_'+($('#fCompany').value.trim()||'客户')+'.doc';
+    document.body.appendChild(a);a.click();a.remove();
+  });
+
+  // 在线提交（WordPress 插件接收：邮件 + 钉钉）
+  $('#inqSubmit').addEventListener('click',async()=>{
+    const d=buildData();
+    const msg=$('#inqSubmitMsg');
+    msg.style.display='none';
+    if(!d.rows.length){alert('请先勾选至少一个检测项目，或手动添加其它项目');return;}
+    if(!d.company||!d.phone){alert('请填写委托单位和联系电话');return;}
+    const cfg=window.SUDIAN_INQ;
+    const btn=$('#inqSubmit');
+    if(!cfg||!cfg.ajaxurl){
+      alert('在线提交尚未连接，请点击「复制全文」后通过邮件或微信发送给我们。');
+      return;
+    }
+    btn.disabled=true;const oldText=btn.textContent;btn.textContent='提交中…';
+    const showMsg=(txt,color)=>{msg.textContent=txt;msg.style.color=color;msg.style.display='inline';};
+    try{
+      const fd=new FormData();
+      fd.append('action','sd_inq_submit');
+      fd.append('nonce',cfg.nonce);
+      fd.append('company',d.company);
+      fd.append('contact',d.contact);
+      fd.append('phone',d.phone);
+      fd.append('email',d.email);
+      fd.append('sample_name',d.sample);
+      fd.append('spec',d.spec);
+      fd.append('qty',d.qty);
+      fd.append('cycle',d.cycle);
+      fd.append('lang',d.lang);
+      fd.append('remark',d.remark);
+      fd.append('items',JSON.stringify(d.rows));
+      const res=await fetch(cfg.ajaxurl,{method:'POST',body:fd,credentials:'same-origin'});
+      const data=await res.json().catch(()=>({success:false,data:{msg:'服务器返回异常，请稍后重试或复制全文发送。'}}));
+      if(data.success){
+        btn.textContent='已提交';btn.disabled=true;
+        showMsg('提交成功，我们会尽快与您联系。如需补充可继续复制清单。','#1a7f37');
+      }else{
+        btn.disabled=false;btn.textContent=oldText;
+        showMsg((data.data&&data.data.msg)||'提交失败，请稍后重试或复制全文发送。','#c0392b');
+      }
+    }catch(e){
+      btn.disabled=false;btn.textContent=oldText;
+      showMsg('网络异常，请复制全文后通过邮件或微信发送。','#c0392b');
+    }
+  });
+
+  loadForm();renderAll();
+})();
+</script>
+</body>
+</html>

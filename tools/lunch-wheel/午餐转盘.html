@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今天中午吃什么 · 午饭转盘</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23D95D39'/%3E%3Cpath d='M50 4 A46 46 0 0 1 96 50 L50 50 Z' fill='%23E89B3F'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%23FFF8EF'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#FBF6EE; --ink:#3A2E2A; --muted:#9A8B7E;
+    --accent:#D95D39; --accent-deep:#B8492B;
+    --card:#FFFFFF; --line:#EFE4D3; --chip:#F5EBD9; --chip-x:#E4D5BD;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    -webkit-tap-highlight-color:transparent; line-height:1.5;
+  }
+  .wrap{max-width:520px; margin:0 auto; padding:26px 16px 56px}
+  header{text-align:center; margin-bottom:24px}
+  h1{font-size:26px; font-weight:800; letter-spacing:4px}
+  .sub{margin-top:8px; font-size:14px; color:var(--muted)}
+
+  /* ===== 转盘 ===== */
+  .wheel-box{position:relative; width:min(88vw,420px); margin:0 auto}
+  .wheel-box svg{display:block; width:100%; height:auto}
+  .pointer{
+    position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+    width:0; height:0; z-index:5;
+    border-left:16px solid transparent; border-right:16px solid transparent; border-top:48px solid var(--accent);
+    filter:drop-shadow(0 2px 5px rgba(58,46,42,.3));
+  }
+  .spin-btn{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:33%; aspect-ratio:1/1; border-radius:50%; border:none; z-index:4;
+    background:var(--accent); color:#fff; font-size:19px; font-weight:700; letter-spacing:3px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 5px 16px rgba(185,73,43,.35), inset 0 -3px 0 rgba(0,0,0,.14);
+    transition:transform .12s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .spin-btn:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.05)}
+  .spin-btn:active:not(:disabled){transform:translate(-50%,-50%) scale(.95)}
+  .spin-btn:disabled{background:var(--chip-x); color:var(--muted); box-shadow:none; cursor:not-allowed; letter-spacing:0}
+  .slice{stroke:#fff; stroke-width:1.6; transition:opacity .35s ease, stroke .35s ease}
+  .slice.dim{opacity:.42}
+  .slice.win{stroke:#fff; stroke-width:5; opacity:1}
+
+  /* ===== 结果区 ===== */
+  .result-card{margin-top:20px; background:var(--card); border:1px solid var(--line);
+    border-radius:18px; padding:18px 16px; text-align:center; box-shadow:0 2px 10px rgba(58,46,42,.04)}
+  .result-label{font-size:13px; color:var(--muted); letter-spacing:2px}
+  .result-text{display:flex; align-items:center; justify-content:center; gap:10px;
+    margin-top:8px; font-size:26px; font-weight:800; letter-spacing:1px; min-height:1.5em}
+  .result-text .dot{width:14px; height:14px; border-radius:50%; background:#D8C9B4; flex:none}
+  .result-text.pop{animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.82); opacity:.3} 60%{transform:scale(1.1)} 100%{transform:scale(1); opacity:1}}
+
+  /* ===== 选项管理 ===== */
+  .panel{margin-top:18px; background:var(--card); border:1px solid var(--line);
+    border-radius:18px; padding:16px; box-shadow:0 2px 10px rgba(58,46,42,.04)}
+  .panel-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px}
+  .panel-head h2{font-size:15px; font-weight:700; letter-spacing:1px}
+  .count{font-size:13px; color:var(--muted); background:var(--chip); padding:2px 10px; border-radius:999px}
+  .add-row{display:flex; gap:8px}
+  .add-row input{flex:1; min-width:0; font-size:16px; padding:11px 13px; border:1px solid var(--line);
+    border-radius:12px; background:#fff; color:var(--ink); outline:none}
+  .add-row input::placeholder{color:#BBA998}
+  .add-row button{flex:none; font-size:15px; font-weight:700; color:#fff; background:var(--accent);
+    border:none; border-radius:12px; padding:0 18px; cursor:pointer; transition:background .2s ease, transform .1s ease}
+  .add-row button:hover{background:var(--accent-deep)}
+  .add-row button:active{transform:scale(.96)}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .chip{display:inline-flex; align-items:center; gap:7px; background:var(--chip);
+    border-radius:999px; padding:6px 7px 6px 12px; font-size:14px}
+  .chip .dot{width:9px; height:9px; border-radius:50%; flex:none}
+  .chip .x{width:22px; height:22px; border:none; border-radius:50%; background:var(--chip-x);
+    color:var(--ink); font-size:15px; line-height:1; cursor:pointer; flex:none;
+    transition:background .2s ease, transform .1s ease}
+  .chip .x:hover{background:#D8C6A6}
+  .chip .x:active{transform:scale(.88)}
+  .foot{margin-top:16px; text-align:center; font-size:13px; color:var(--muted)}
+
+  /* ===== 分享选项 ===== */
+  .share-row{display:flex; justify-content:center; gap:10px; margin-top:16px}
+  .share-row button{font-size:14px; color:var(--accent); background:#fff; border:1px solid var(--line);
+    border-radius:999px; padding:7px 14px; cursor:pointer; transition:background .2s ease, border-color .2s ease}
+  .share-row button:hover{background:var(--chip); border-color:var(--chip-x)}
+  .share-row button:active{transform:scale(.96)}
+
+  /* ===== 提示 ===== */
+  .toast{position:fixed; left:50%; bottom:36px; transform:translate(-50%,16px);
+    background:rgba(58,46,42,.92); color:#fff; font-size:14px; padding:10px 18px;
+    border-radius:999px; opacity:0; pointer-events:none; z-index:60; max-width:86vw; text-align:center;
+    transition:opacity .25s ease, transform .25s ease}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+
+  button:focus-visible, input:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  @media (max-width:360px){
+    h1{font-size:22px; letter-spacing:2px}
+    .result-text{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>今天中午吃什么</h1>
+    <p class="sub">转一下，把午饭交给缘分</p>
+  </header>
+
+  <!-- ===== 转盘 ===== -->
+  <div class="wheel-box">
+    <div class="pointer" aria-hidden="true"></div>
+    <svg viewBox="0 0 400 400" aria-hidden="true">
+      <circle cx="200" cy="200" r="192" fill="none" stroke="#EAD9BF" stroke-width="6"/>
+      <g id="wheelG" transform="rotate(0 200 200)"></g>
+    </svg>
+    <button id="spin-btn" class="spin-btn" type="button">开始</button>
+  </div>
+
+  <!-- ===== 结果 ===== -->
+  <section class="result-card" aria-label="今日午餐结果">
+    <p class="result-label">今日午餐</p>
+    <p id="result-name" class="result-text" role="status" aria-live="polite">
+      <span class="dot" id="result-dot" aria-hidden="true"></span>
+      <span id="result-text">待揭晓</span>
+    </p>
+  </section>
+
+  <!-- ===== 选项管理 ===== -->
+  <section class="panel" aria-label="选项管理">
+    <div class="panel-head">
+      <h2>选项管理</h2>
+      <span class="count" id="count">共 8 个</span>
+    </div>
+    <div class="add-row">
+      <input id="opt-input" type="text" maxlength="12" placeholder="输入菜名或店名，比如：螺蛳粉" autocomplete="off">
+      <button id="add-btn" type="button">添加</button>
+    </div>
+    <div id="chips" class="chips"></div>
+  </section>
+
+  <div class="share-row">
+    <button id="copy-btn" type="button">复制选项</button>
+    <button id="import-btn" type="button">导入同事的选项</button>
+  </div>
+
+  <p class="foot">选项会自动保存在本机浏览器，刷新不丢 · 复制选项发给同事即可同步 · 至少保留 2 个选项</p>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var COLORS = ["#D95D39","#E89B3F","#E3B341","#7FA650","#4E9F8D","#5B7FBF","#8A6BC8","#C65A8A"];
+  var MIN_N = 2, MAX_N = 16;
+  var DEFAULT_OPTIONS = ["麻辣烫","黄焖鸡","兰州拉面","沙县小吃","轻食沙拉","盖浇饭","米线","饺子"];
+  var STORAGE_KEY = 'lunchWheelOptions';
+  var options = loadOptions();
+  var rotation = 0;      // 转盘累计旋转角度
+  var spinning = false;  // 是否正在旋转
+  var winnerIndex = -1;  // 高亮的扇区，-1 表示不高亮
+
+  var wheelG = document.getElementById('wheelG');
+  var spinBtn = document.getElementById('spin-btn');
+  var resultText = document.getElementById('result-text');
+  var resultDot = document.getElementById('result-dot');
+  var countEl = document.getElementById('count');
+  var chipsEl = document.getElementById('chips');
+  var inputEl = document.getElementById('opt-input');
+  var addBtn = document.getElementById('add-btn');
+  var copyBtn = document.getElementById('copy-btn');
+  var importBtn = document.getElementById('import-btn');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  /* ---------- 工具 ---------- */
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function colorOf(i){ return COLORS[i % COLORS.length]; }
+
+  /* ---------- 本地保存（刷新不丢） ---------- */
+  function loadOptions(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw){
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)){
+          var seen = {}, uniq = [];
+          arr.forEach(function(x){
+            if (typeof x === 'string'){
+              var v = x.trim();
+              if (v && v.length <= 12 && !seen[v]){ seen[v] = 1; uniq.push(v); }
+            }
+          });
+          if (uniq.length >= MIN_N && uniq.length <= MAX_N){ return uniq; }
+        }
+      }
+    }catch(e){ /* 存储不可用时回退默认选项 */ }
+    return DEFAULT_OPTIONS.slice();
+  }
+
+  function saveOptions(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(options)); }
+    catch(e){ /* 浏览器禁止本地存储时静默降级，内存态照常可用 */ }
+  }
+
+  // 角度从 12 点方向起、顺时针；返回该角度半径 r 上的点坐标
+  function point(deg, r){
+    var a = deg * Math.PI / 180;
+    return [200 + r * Math.sin(a), 200 - r * Math.cos(a)];
+  }
+  function slicePath(start, end){
+    var p1 = point(start, 188), p2 = point(end, 188);
+    var large = (end - start) > 180 ? 1 : 0;
+    return 'M200,200 L' + p1[0].toFixed(2) + ',' + p1[1].toFixed(2) +
+           ' A188,188 0 ' + large + ' 1 ' + p2[0].toFixed(2) + ',' + p2[1].toFixed(2) + ' Z';
+  }
+  // 文字沿半径方向排布：右侧扇区读向轮心、左侧扇区读离轮心，都保持正立
+  function labelTransform(mid){
+    var rot = (mid > 90 && mid <= 270) ? mid + 90 : mid - 90;
+    var p = point(mid, 116);
+    return 'rotate(' + rot.toFixed(1) + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')';
+  }
+  function labelFontSize(){
+    var n = options.length;
+    return n <= 8 ? 16 : (n <= 12 ? 14 : 12);
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderWheel(){
+    var n = options.length;
+    if (!n) return;
+    var deg = 360 / n, paths = '', labels = '';
+    for (var i = 0; i < n; i++){
+      var start = i * deg, end = (i + 1) * deg;
+      var win = (winnerIndex === i);
+      paths += '<path class="slice' + (win ? ' win' : '') + (winnerIndex >= 0 && !win ? ' dim' : '') +
+               '" d="' + slicePath(start, end) + '" fill="' + colorOf(i) + '"/>';
+      var mid = (start + end) / 2, p = point(mid, 116);
+      labels += '<text x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '"' +
+                ' transform="' + labelTransform(mid) + '" text-anchor="middle"' +
+                ' font-size="' + labelFontSize() + '" fill="#fff"' +
+                ' paint-order="stroke" stroke="#3A2E2A" stroke-opacity="0.35" stroke-width="2" dy="0.35em">' +
+                esc(options[i]) + '</text>';
+    }
+    wheelG.innerHTML = '<g>' + paths + '</g><g>' + labels + '</g>';
+    wheelG.setAttribute('transform', 'rotate(' + rotation + ' 200 200)');
+  }
+
+  function renderChips(){
+    chipsEl.innerHTML = options.map(function(o, i){
+      return '<span class="chip"><span class="dot" style="background:' + colorOf(i) + '"></span>' +
+             esc(o) +
+             '<button type="button" class="x" data-i="' + i + '" aria-label="删除 ' + esc(o) + '">×</button></span>';
+    }).join('');
+  }
+
+  function updateCount(){ countEl.textContent = '共 ' + options.length + ' 个'; }
+
+  function clearResult(){
+    winnerIndex = -1;
+    resultText.textContent = '待揭晓';
+    resultDot.style.background = '#D8C9B4';
+  }
+
+  function refreshOptionsUI(){
+    renderWheel();
+    renderChips();
+    updateCount();
+    clearResult();
+  }
+
+  /* ---------- 旋转 ---------- */
+  function spin(){
+    if (spinning) return;
+    var n = options.length;
+    if (n < MIN_N){ toast('至少保留 2 个选项才能开转'); return; }
+
+    spinning = true;
+    winnerIndex = -1;
+    renderWheel();
+    clearResult();
+    spinBtn.disabled = true;
+    spinBtn.textContent = '转盘中';
+
+    var winner = Math.floor(Math.random() * n);
+    var start = winner * 360 / n, end = (winner + 1) * 360 / n, mid = (start + end) / 2;
+    // 把中奖扇区中心转到指针正下方（需扣除转盘已累积的旋转角度，否则第二转起会偏）
+    var offset = ((360 - mid - (rotation % 360)) % 360 + 360) % 360;
+    var extra = 360 * (5 + Math.floor(Math.random() * 3)); // 5~7 整圈
+    var target = rotation + extra + offset;
+    var from = rotation, dur = 4200, t0 = performance.now();
+
+    function frame(now){
+      var t = Math.min(1, (now - t0) / dur);
+      var ease = 1 - Math.pow(1 - t, 3);            // 先快后慢
+      rotation = from + (target - from) * ease;
+      wheelG.setAttribute('transform', 'rotate(' + rotation + ' 200 200)');
+      if (t < 1){ requestAnimationFrame(frame); }
+      else { land(winner); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function land(winner){
+    spinning = false;
+    winnerIndex = winner;
+    renderWheel();
+    spinBtn.disabled = false;
+    spinBtn.textContent = '再转一次';
+    resultText.textContent = options[winner];
+    resultDot.style.background = colorOf(winner);
+    resultText.classList.remove('pop');
+    void resultText.offsetWidth;   // 重新触发动画
+    resultText.classList.add('pop');
+  }
+
+  /* ---------- 选项增删 ---------- */
+  function addOption(){
+    if (spinning){ toast('转盘中，稍等再添加'); return; }
+    var v = inputEl.value.trim();
+    if (!v){ toast('先输入一个菜名或店名'); return; }
+    if (v.length > 12){ toast('名称别超过 12 个字'); return; }
+    if (options.indexOf(v) > -1){ toast('这个选项已经在转盘上了'); return; }
+    if (options.length >= MAX_N){ toast('最多 16 个选项'); return; }
+    options.push(v);
+    inputEl.value = '';
+    refreshOptionsUI();
+    saveOptions();
+    toast('已添加：' + v);
+  }
+
+  function removeOption(i){
+    if (spinning){ toast('转盘中，稍等再删除'); return; }
+    if (options.length <= MIN_N){ toast('至少保留 2 个选项'); return; }
+    var v = options[i];
+    options.splice(i, 1);
+    refreshOptionsUI();
+    saveOptions();
+    toast('已删除：' + v);
+  }
+
+  /* ---------- 复制 / 导入选项（发给同事用） ---------- */
+  function copyOptions(){
+    var text = options.join('、');
+    function done(){ toast('已复制选项，发给同事导入即可'); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try{
+        if (document.execCommand('copy')){ done(); }
+        else { toast('复制失败，请把选项直接发给同事'); }
+      }catch(e){ toast('复制失败，请把选项直接发给同事'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+
+  function importOptions(){
+    if (spinning){ toast('转盘中，稍等再导入'); return; }
+    var text = prompt('把同事发来的选项粘贴到这里，用逗号、顿号、空格或换行分隔：', '');
+    if (text === null){ return; }
+    var seen = {}, uniq = [];
+    text.split(/[,，、;；\s\n]+/).forEach(function(x){
+      var v = x.trim();
+      if (v && !seen[v]){ seen[v] = 1; uniq.push(v); }
+    });
+    if (uniq.length < MIN_N){ toast('至少需要 2 个有效选项'); return; }
+    var truncated = uniq.length > MAX_N;
+    if (truncated){ uniq = uniq.slice(0, MAX_N); }
+    options = uniq.map(function(v){ return v.length > 12 ? v.slice(0, 12) : v; });
+    inputEl.value = '';
+    refreshOptionsUI();
+    saveOptions();
+    toast('已导入 ' + options.length + ' 个选项' + (truncated ? '（超出 16 个，保留前 16 个）' : ''));
+  }
+
+  /* ---------- 提示 ---------- */
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1800);
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  spinBtn.addEventListener('click', spin);
+  addBtn.addEventListener('click', addOption);
+  copyBtn.addEventListener('click', copyOptions);
+  importBtn.addEventListener('click', importOptions);
+  inputEl.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); addOption(); }
+  });
+  chipsEl.addEventListener('click', function(e){
+    var btn = e.target.closest('.x');
+    if (btn) removeOption(Number(btn.getAttribute('data-i')));
+  });
+
+  /* ---------- 初始化 ---------- */
+  renderWheel();
+  renderChips();
+  updateCount();
+})();
+</script>
+</body>
+</html>
