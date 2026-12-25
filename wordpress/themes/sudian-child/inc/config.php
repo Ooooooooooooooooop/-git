@@ -217,6 +217,7 @@ function sudian_config() {
 			'environmental-test'    => array( 'en' => 'ENVIRONMENTAL TESTING' ),
 			'news'             => array( 'en' => 'NEWS' ),
 			'contact'          => array( 'en' => 'CONTACT' ),
+			'联系我们'           => array( 'en' => 'CONTACT' ),
 			'reportinquiry'    => array( 'en' => 'REPORT INQUIRY' ),
 		),
 

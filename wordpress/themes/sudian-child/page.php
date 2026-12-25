@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 
 $sudian_page_id = get_queried_object_id();
-$sudian_slug    = (string) get_post_field( 'post_name', $sudian_page_id );
+$sudian_slug    = urldecode( (string) get_post_field( 'post_name', $sudian_page_id ) );
 $sudian_meta    = sudian_cfg( 'pages_meta.' . $sudian_slug, array() );
 
 $sudian_en = ( is_array( $sudian_meta ) && ! empty( $sudian_meta['en'] ) )
